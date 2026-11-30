@@ -1,5 +1,19 @@
 # react-router-hono-server
 
+## 4.1.15
+
+### Patch Changes
+
+- [#332](https://github.com/rphlmr/react-router-hono-server/pull/332) [`53b572a`](https://github.com/rphlmr/react-router-hono-server/commit/53b572a1aeb0630abca0abefbba4a9e8a3fffa51) Thanks [@dependabot](https://github.com/apps/dependabot)! - Bump @changesets/changelog-github from 1.0.1 to 2.0.0
+
+- [#332](https://github.com/rphlmr/react-router-hono-server/pull/332) [`53b572a`](https://github.com/rphlmr/react-router-hono-server/commit/53b572a1aeb0630abca0abefbba4a9e8a3fffa51) Thanks [@dependabot](https://github.com/apps/dependabot)! - Bump @changesets/cli from 3.0.3 to 3.1.0
+
+- [#332](https://github.com/rphlmr/react-router-hono-server/pull/332) [`53b572a`](https://github.com/rphlmr/react-router-hono-server/commit/53b572a1aeb0630abca0abefbba4a9e8a3fffa51) Thanks [@dependabot](https://github.com/apps/dependabot)! - Bump @cloudflare/workers-types from 5.20261125.1 to 5.20261128.1
+
+- [#332](https://github.com/rphlmr/react-router-hono-server/pull/332) [`53b572a`](https://github.com/rphlmr/react-router-hono-server/commit/53b572a1aeb0630abca0abefbba4a9e8a3fffa51) Thanks [@dependabot](https://github.com/apps/dependabot)! - Bump hono from 4.13.22 to 4.13.23
+
+- [#332](https://github.com/rphlmr/react-router-hono-server/pull/332) [`53b572a`](https://github.com/rphlmr/react-router-hono-server/commit/53b572a1aeb0630abca0abefbba4a9e8a3fffa51) Thanks [@dependabot](https://github.com/apps/dependabot)! - Bump ws from 8.23.0 to 8.23.1
+
 ## 4.1.14
 
 ### Patch Changes
