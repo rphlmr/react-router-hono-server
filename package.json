@@ -129,7 +129,7 @@
     "@arethetypeswrong/cli": "0.18.5",
     "@changesets/changelog-github": "2.0.0",
     "@changesets/cli": "3.1.0",
-    "@cloudflare/workers-types": "5.20261128.1",
+    "@cloudflare/workers-types": "5.20261129.1",
     "@playwright/test": "1.65.1",
     "@types/bun": "1.4.5",
     "@types/deno": "2.7.0",
