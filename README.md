@@ -54,7 +54,7 @@ Choose the runtime that matches your deployment target. Application routes and H
 ### Supported versions
 
 - Node.js 24.19 or newer is required for installation, builds, and the CLI.
-- React 19.2, React DOM 19.2, React Router 8.3 or newer, Vite 8, and Hono 4 are supported.
+- React 19.2, React DOM 19.2, React Router `^8.5.3`, Vite 8, and Hono `^4.13.23` are supported.
 - `@hono/node-server` 2 is installed with this package for Node-backed functionality; applications only need to install it directly when they import it themselves.
 - Bun 1.4 or newer is required for Bun execution.
 - Deno 2 is required for Deno execution.

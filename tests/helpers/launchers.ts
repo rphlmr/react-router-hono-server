@@ -25,7 +25,7 @@ const commonScripts = {
   typecheck: "react-router typegen && tsc --noEmit",
 };
 
-const nodeDependencies = { "@react-router/node": "8.3.0" };
+const nodeDependencies = { "@react-router/node": "8.5.3" };
 const webSocketDependencies = { "@types/ws": "8.18.1", ws: "8.21.0" };
 
 export const runtimeDefinitions = {
