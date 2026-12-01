@@ -8,9 +8,9 @@ Upgrade the application to:
 
 - Node.js 24.19 or newer for installation, builds, the CLI, and Node/AWS execution
 - React and React DOM 19.2
-- React Router 8.3 or newer
+- React Router 8.5.3 or newer within 8.x
 - Vite 8
-- Hono 4
+- Hono 4.13.23 or newer within 4.x
 - Bun 1.4 when using Bun, or Deno 2 when using Deno
 - the current supported-major Cloudflare Vite plugin and Wrangler 4 for Workers
 

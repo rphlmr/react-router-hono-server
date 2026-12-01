@@ -1,5 +1,5 @@
 ---
-"react-router-hono-server": patch
+"react-router-hono-server": minor
 ---
 
-Bump react-router from 8.3.1 to 8.5.3
+Require `react-router` and `@react-router/dev` 8.5.3 or newer within 8.x so installs use versions that include the upstream security fixes.
