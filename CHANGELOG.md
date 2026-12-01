@@ -1,5 +1,19 @@
 # react-router-hono-server
 
+## 4.2.0
+
+### Minor Changes
+
+- [#339](https://github.com/rphlmr/react-router-hono-server/pull/339) [`1d13314`](https://github.com/rphlmr/react-router-hono-server/commit/1d1331407c44195ac7df3b1e6cdb480cc0dd316d) Thanks [@rphlmr](https://github.com/rphlmr)! - Require Hono 4.13.23 or newer within 4.x to pick up upstream security fixes.
+
+- [#334](https://github.com/rphlmr/react-router-hono-server/pull/334) [`63fa45a`](https://github.com/rphlmr/react-router-hono-server/commit/63fa45a09832e2a8e652dfe6815fe945eb8dca0e) Thanks [@dependabot](https://github.com/apps/dependabot)! - Require `react-router` and `@react-router/dev` 8.5.3 or newer within 8.x so installs use versions that include the upstream security fixes.
+
+### Patch Changes
+
+- [#335](https://github.com/rphlmr/react-router-hono-server/pull/335) [`92a25ce`](https://github.com/rphlmr/react-router-hono-server/commit/92a25ce2e26fffa57c580913f01f6016b4244739) Thanks [@dependabot](https://github.com/apps/dependabot)! - Bump @cloudflare/workers-types from 5.20261128.1 to 5.20261129.1
+
+- [#337](https://github.com/rphlmr/react-router-hono-server/pull/337) [`cb77a99`](https://github.com/rphlmr/react-router-hono-server/commit/cb77a99b5d76bcc80d81a2ce3ccbc3d83972ba5f) Thanks [@dependabot](https://github.com/apps/dependabot)! - Bump cross-spawn from 6.0.6 to 6.0.10
+
 ## 4.1.15
 
 ### Patch Changes
