@@ -1,5 +1,11 @@
 # react-router-hono-server
 
+## 4.2.1
+
+### Patch Changes
+
+- [#342](https://github.com/rphlmr/react-router-hono-server/pull/342) [`fbce96c`](https://github.com/rphlmr/react-router-hono-server/commit/fbce96c831749fbf85aea8354d8f498c6d195a7b) Thanks [@dependabot](https://github.com/apps/dependabot)! - Bump voidzero-dev/setup-vp from 1.22.0 to 1.22.1
+
 ## 4.2.0
 
 ### Minor Changes
