@@ -1,7 +1,11 @@
 import type { LoaderFunctionArgs, ServerBuild } from "react-router";
 
 import { Hono } from "hono";
-import { createRequestHandler, redirect as reactRouterRedirect } from "react-router";
+import {
+  createRequestHandler,
+  redirect as reactRouterRedirect,
+  redirectDocument,
+} from "react-router";
 import { describe, expect, test, vi } from "vite-plus/test";
 
 import { getPath, redirect } from "../../src/http";
@@ -28,9 +32,12 @@ const cases = [
 ];
 
 // Exercise the public React Router handler rather than copying its normalization logic.
-async function requestReactRouter(path: string) {
+async function requestReactRouter(
+  path: string,
+  createRedirect: () => Response = () => reactRouterRedirect("/login"),
+) {
   const loader = vi.fn((_args: LoaderFunctionArgs) => {
-    return reactRouterRedirect("/login");
+    return createRedirect();
   });
   const build: ServerBuild = {
     entry: { module: { default: () => new Response("document") } },
@@ -102,8 +109,12 @@ describe("redirect compatibility with React Router", () => {
     expect(response.status).toBe(reference.status);
     expect(response.headers.get("location")).toBe("/login");
     if (reference.status === 202) {
+      const documentReference = await requestReactRouter(path, () => redirectDocument("/login"));
+
       expect(response.headers.get("content-type")).toBe("text/x-script");
-      expect(body).toContain("SingleFetchRedirect");
+      expect(response.headers.get("x-remix-response")).toBe("yes");
+      expect(response.headers.has("x-remix-reload-document")).toBe(true);
+      expect(JSON.parse(body)).toEqual(JSON.parse(documentReference.body));
     }
   });
 });
