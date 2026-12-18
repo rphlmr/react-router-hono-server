@@ -35,6 +35,7 @@ describe("Vite public path", () => {
   test("strips only an exact absolute Vite path segment", () => {
     const publicPath = classifyVitePublicPath("/v2/");
 
+    expect(stripVitePathnamePrefix("/v2", publicPath)).toBe("/");
     expect(stripVitePathnamePrefix("/v2/assets/app.js", publicPath)).toBe("/assets/app.js");
     expect(stripVitePathnamePrefix("/v20/assets/app.js", publicPath)).toBe("/v20/assets/app.js");
     expect(
