@@ -12,6 +12,8 @@ pnpm add react-router-hono-server@5 hono@^5.0.5
 
 For the four supported runtimes, keep your existing `react-router-hono-server/*` imports, Vite plugin configuration, and `createHonoServer` options. The server installs the Hono adapters it uses, including `@hono/node-server` 2.
 
+On Bun, keep `export default await createHonoServer()`. In production this now returns the active `Bun.Server` to avoid starting a second listener. If you previously modified the returned options, pass them through `customBunServer` instead.
+
 If your app imports any of these Hono modules directly, install the corresponding package and update the import.
 
 | Hono 4 import | Hono 5 package and import |

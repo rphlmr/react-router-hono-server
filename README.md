@@ -315,6 +315,7 @@ bun run start
 - `bun x --bun vite` forces Vite and its child processes to run with Bun.
 - React Router automatically uses its Web Streams server entry.
 - `customBunServer` forwards options to `Bun.serve`.
+- In production, `createHonoServer()` returns the running Bun server. Export it directly so Bun starts only one listener. During development and prerendering it returns the server options for Vite.
 - Graceful shutdown, static-file customization, and WebSockets are supported.
 
 ### Cloudflare Workers
