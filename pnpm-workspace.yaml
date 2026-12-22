@@ -12,6 +12,8 @@ catalog:
   vite-plus: 1.8.0
   "@vitest/coverage-v8": 5.1.1
 overrides:
+  # Bundle the dev plugin against our Hono 5 compatible Node server until honojs/vite-plugins#381 ships.
+  "@hono/vite-dev-server>@hono/node-server": "2.1.13"
   vite@*: "catalog:"
   vitest@*: "catalog:"
 peerDependencyRules:
@@ -20,6 +22,8 @@ peerDependencyRules:
   allowedVersions:
     vitest: "*"
 minimumReleaseAgeExclude:
+  - hono@5.0.5
+  - "@hono/bun@1.0.3"
   - vite-plus
   - "@voidzero-dev/*"
   - oxlint

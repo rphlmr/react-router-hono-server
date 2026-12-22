@@ -40,8 +40,6 @@ jobs:
             runtime: node
           - name: Bun
             runtime: bun
-          - name: Deno
-            runtime: deno
           - name: Cloudflare Workers
             runtime: cloudflare
           - name: AWS Lambda
@@ -59,10 +57,6 @@ jobs:
         if: matrix.runtime == 'bun'
         with:
           bun-version: latest
-      - uses: denoland/setup-deno@v2
-        if: matrix.runtime == 'deno'
-        with:
-          deno-version: latest
       # Vite+, its Vite alias, and Vitest must be upgraded together with `vp migrate`.
       - name: Install latest dependencies except the pinned toolchain
         run: |

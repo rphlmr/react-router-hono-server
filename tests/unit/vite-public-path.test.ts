@@ -57,19 +57,13 @@ describe("Vite public path", () => {
     expect(userRewrite).toHaveBeenCalledWith("/assets/app.js", context);
   });
 
-  test.each(["bun", "deno"] as const)(
-    "runs the %s user rewrite after removing an absolute Vite prefix",
-    (runtime) => {
-      const userRewrite = vi.fn((requestPath: string) => `/rewritten/${runtime}${requestPath}`);
-      const rewrite = composeViteAssetRewriteRequestPath(
-        classifyVitePublicPath("/v2/"),
-        userRewrite,
-      );
+  test("runs the Bun user rewrite after removing an absolute Vite prefix", () => {
+    const userRewrite = vi.fn((requestPath: string) => `/rewritten${requestPath}`);
+    const rewrite = composeViteAssetRewriteRequestPath(classifyVitePublicPath("/v2/"), userRewrite);
 
-      expect(rewrite("/v2/assets/app.js")).toBe(`/rewritten/${runtime}/assets/app.js`);
-      expect(userRewrite).toHaveBeenCalledWith("/assets/app.js");
-    },
-  );
+    expect(rewrite("/v2/assets/app.js")).toBe("/rewritten/assets/app.js");
+    expect(userRewrite).toHaveBeenCalledWith("/assets/app.js");
+  });
 
   test("preserves root-base callback input and default rewrite behavior", () => {
     const userRewrite = vi.fn((requestPath: string) => `/rewritten${requestPath}`);

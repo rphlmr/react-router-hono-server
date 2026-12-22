@@ -4,7 +4,7 @@
 
 Run a React Router framework-mode application on Hono—without giving up the runtime you want.
 
-`react-router-hono-server` provides a Vite plugin and production adapters for Node.js, Bun, Deno, Cloudflare Workers, and AWS Lambda.
+`react-router-hono-server` provides a Vite plugin and production adapters for Node.js, Bun, Cloudflare Workers, and AWS Lambda.
 
 It gives your application one clear server boundary:
 
@@ -14,7 +14,7 @@ It gives your application one clear server boundary:
 
 ## Why use it?
 
-- **One server API across five runtimes.** Move between runtimes without redesigning the application.
+- **One server API across four runtimes.** Move between runtimes without redesigning the application.
 - **First-class Hono customization.** Add middleware, API endpoints, typed context, and runtime options around React Router.
 - **Production and development parity.** Use the same server entry in Vite development and in the production runtime.
 - **React Router features stay intact.** SSR, prerendering, SPA output, basenames, and custom build layouts remain React Router configuration.
@@ -30,7 +30,6 @@ It gives your application one clear server boundary:
 - [Runtime guides](#runtime-guides)
   - [Node.js](#nodejs)
   - [Bun](#bun)
-  - [Deno](#deno)
   - [Cloudflare Workers](#cloudflare-workers)
   - [AWS Lambda](#aws-lambda)
 - [Server customization](#server-customization)
@@ -43,7 +42,6 @@ It gives your application one clear server boundary:
 | ------------------ | ----------------------------------- | ------------------------------------ | ---------- | ------------------------------- |
 | Node.js            | React Router dev server             | Node HTTP/HTTPS                      | Yes        | Node filesystem                 |
 | Bun                | Bun-powered React Router dev server | `Bun.serve`                          | Yes        | Bun filesystem                  |
-| Deno               | Deno-powered Vite dev server        | `Deno.serve`                         | Yes        | Deno filesystem                 |
 | Cloudflare Workers | Cloudflare Vite plugin and Workerd  | Worker + asset binding               | Yes        | Workers assets                  |
 | AWS Lambda         | React Router dev server             | Lambda handler or response streaming | No         | Use CloudFront/S3 in production |
 
@@ -51,13 +49,14 @@ Choose the runtime that matches your deployment target. Application routes and H
 
 ## Requirements and compatibility
 
+Upgrading from 4.x? Follow the [Hono 5 migration guide](./MIGRATION.md#migrating-from-4x-to-50).
+
 ### Supported versions
 
 - Node.js 24.19 or newer is required for installation, builds, and the CLI.
-- React 19.2, React DOM 19.2, React Router `^8.5.3`, Vite 8, and Hono `^4.13.23` are supported.
-- `@hono/node-server` 2 is installed with this package for Node-backed functionality; applications only need to install it directly when they import it themselves.
+- React and React DOM `^19.3.0`, React Router `^8.5.3`, Vite 8.3 or newer, and Hono `^5.0.5` are supported.
+- This package installs the Hono runtime adapters. Add an adapter to your app's dependencies only if you import it directly.
 - Bun 1.4 or newer is required for Bun execution.
-- Deno 2 is required for Deno execution.
 - Cloudflare projects require the current `@cloudflare/vite-plugin`, Wrangler 4, an `ASSETS` binding, and the `nodejs_compat` compatibility flag.
 
 > [!IMPORTANT]
@@ -69,7 +68,7 @@ Choose the runtime that matches your deployment target. Application routes and H
 
 This guide assumes you already have the default [React Router framework-mode project](https://reactrouter.com/start/framework/installation). This package adds a Hono server to that application; it does not scaffold the React Router application itself.
 
-The install commands below are changes to that default project. Keep its existing `@react-router/dev` and `vite` packages for every runtime. Keep `@react-router/node` for Node and AWS, but remove it for Bun, Deno, and Cloudflare so React Router selects its Web Streams renderer. This package replaces `@react-router/serve` on every runtime.
+The install commands below are changes to that default project. Keep its existing `@react-router/dev` and `vite` packages for every runtime. Keep `@react-router/node` for Node and AWS, but remove it for Bun and Cloudflare so React Router selects its Web Streams renderer. This package replaces `@react-router/serve` on every runtime.
 
 The following setup creates a Node.js server. The other runtime guides use the same structure with a different adapter.
 
@@ -147,7 +146,6 @@ The runtime is selected in two places:
 | ---------- | ----------------- | ------------------------------------- |
 | Node.js    | omitted or `node` | `react-router-hono-server/node`       |
 | Bun        | `bun`             | `react-router-hono-server/bun`        |
-| Deno       | `deno`            | `react-router-hono-server/deno`       |
 | Cloudflare | `cloudflare`      | `react-router-hono-server/cloudflare` |
 | AWS Lambda | `aws`             | `react-router-hono-server/aws-lambda` |
 
@@ -317,78 +315,8 @@ bun run start
 - `bun x --bun vite` forces Vite and its child processes to run with Bun.
 - React Router automatically uses its Web Streams server entry.
 - `customBunServer` forwards options to `Bun.serve`.
+- In production, `createHonoServer()` returns the running Bun server. Export it directly so Bun starts only one listener. During development and prerendering it returns the server options for Vite.
 - Graceful shutdown, static-file customization, and WebSockets are supported.
-
-### Deno
-
-#### Install
-
-In `package.json`, remove `@react-router/node` and `@react-router/serve`, add `react-router-hono-server` and `hono` to `dependencies`, then install with Deno:
-
-```sh
-deno install --allow-scripts --minimum-dependency-age=0
-```
-
-#### Configure Vite
-
-Create `vite.config.ts` and select the Deno runtime:
-
-<!-- canonical:deno-vite -->
-
-```ts
-import { reactRouter } from "@react-router/dev/vite";
-import { reactRouterHonoServer } from "react-router-hono-server/dev";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-  plugins: [reactRouterHonoServer({ runtime: "deno" }), reactRouter()],
-});
-```
-
-#### Create the server entry
-
-Create `app/server.ts`:
-
-<!-- canonical:deno-server -->
-
-```ts
-import { createHonoServer } from "react-router-hono-server/deno";
-
-export default await createHonoServer();
-```
-
-#### Add scripts
-
-<!-- canonical:deno-scripts -->
-
-```json
-{
-  "scripts": {
-    "build": "react-router build",
-    "dev": "deno run --conditions=development --allow-all npm:@react-router/dev dev",
-    "start": "deno run --allow-all ./build/server/index.js",
-    "typecheck": "react-router typegen && tsc --noEmit"
-  }
-}
-```
-
-#### Run
-
-```sh
-# Development
-deno task dev
-
-# Production
-deno task build
-deno task start
-```
-
-#### Deno runtime notes
-
-- The development command enables the `development` export condition required by React Router.
-- `customDenoServer` forwards options to `Deno.serve`.
-- Graceful shutdown and static-file customization are supported.
-- WebSockets use the optional `ws` peer in Vite development and Deno's native implementation in production.
 
 ### Cloudflare Workers
 
@@ -641,17 +569,16 @@ Each adapter also exports `createGetLoadContext` for separately declared callbac
 
 ### WebSockets
 
-Node, Bun, Deno, and Cloudflare Workers support the
+Node, Bun, and Cloudflare Workers support the
 [Hono WebSocket helper](https://hono.dev/docs/helpers/websocket) in development
 and production.
 
 > [!NOTE]
 > Node always uses `@hono/node-server`.
-> Bun and Deno use it only while running through Vite in development.
+> Bun uses it only during Vite development.
 > Install the optional `ws` peer and its TypeScript declarations for those modes.
 >
-> Bun and Deno production builds use their native Hono adapters.
-> They do not load `ws` in production.
+> Bun uses its native Hono adapter in production and does not load `ws`.
 >
 > Cloudflare uses its native `WebSocketPair` implementation in workerd-backed
 > Vite development and production, so it never requires `ws`.
@@ -664,7 +591,7 @@ pnpm add -D @types/ws
 The portable callback API exposes `upgradeWebSocket`:
 
 ```ts
-import { createHonoServer } from "react-router-hono-server/deno";
+import { createHonoServer } from "react-router-hono-server/bun";
 
 export default await createHonoServer({
   useWebSocket: true,
@@ -681,7 +608,7 @@ export default await createHonoServer({
 });
 ```
 
-Use the matching `/bun`, `/deno`, or `/cloudflare` adapter import.
+For Cloudflare Workers, change the adapter import to `react-router-hono-server/cloudflare`.
 
 Cloudflare's Hono helper does not support `onOpen`.
 Use `onMessage`, `onClose`, and `onError` there.
@@ -711,17 +638,17 @@ export default await createHonoServer({
 ```
 
 `wss` is Node-only because it is the concrete server created by the `ws` package.
-Bun, Deno, and Cloudflare use runtime-native, per-connection WebSocket APIs
+Bun and Cloudflare use runtime-native, per-connection WebSocket APIs
 instead of an equivalent central `WebSocketServer`.
 
-The temporary `wss` used by Bun and Deno during Vite development is not exposed.
+The temporary `wss` used by Bun during Vite development is not exposed.
 Doing so would provide an API that disappears in production.
 
 Node WebSockets use `@hono/node-server` 2 and coexist with Vite HMR.
 Use `wss.on("connection")`, `wss.clients`, and the connection sockets' `ping()`
 method for server-level connection management and heartbeat handling.
 
-Bun, Deno, and Cloudflare expose only `upgradeWebSocket`.
+Bun and Cloudflare expose only `upgradeWebSocket`.
 
 ### Basename and prerendering
 
@@ -787,11 +714,11 @@ export default defineConfig({ base: "/v2/", plugins: [reactRouterHonoServer(), r
 
 The prefixes may intentionally differ. For example, `basename: "/v2/app"` with `base: "/v2/"` keeps application documents beneath `/v2/app` while generated assets remain beneath `/v2/assets`. Likewise, `basename: "/"` with `base: "/v2/"` keeps documents at the origin root and moves only Vite-owned URLs.
 
-The Node, Bun, and Deno adapters serve generated assets locally when `base` is an absolute pathname. Cloudflare Workers passes the original asset URL to its asset binding, and AWS production expects an external asset service. Full-URL bases remain externally owned. Relative bases (`""` and `"./"`) are preserved as emitted by Vite and do not create a fixed server-side mount. Public-directory files always remain available from the origin root rather than beneath `base`.
+The Node and Bun adapters serve generated assets locally when `base` is an absolute pathname. Cloudflare Workers passes the original asset URL to its asset binding, and AWS production expects an external asset service. Full-URL bases remain externally owned. Relative bases (`""` and `"./"`) are preserved as emitted by Vite and do not create a fixed server-side mount. Public-directory files always remain available from the origin root rather than beneath `base`.
 
 #### Deployment behavior
 
-| Configuration                | Node, Bun, Deno, and Cloudflare Workers                                                   | AWS Lambda                                                                                                              |
+| Configuration                | Node, Bun, and Cloudflare Workers                                                         | AWS Lambda                                                                                                              |
 | ---------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `ssr: true` with `prerender` | Generates and serves static documents and route data.<br>Unmatched paths use runtime SSR. | Generates the same static output, but a separate AWS asset service must serve it.<br>Unmatched Lambda requests use SSR. |
 | `ssr: false`                 | Generates static output and an SPA fallback for static hosting                            | Generates static output and an SPA fallback for static hosting                                                          |
@@ -813,7 +740,6 @@ The plugin reads React Router's resolved configuration and mounts the Hono-backe
 | `react-router-hono-server/dev` | `reactRouterHonoServer(options)` Vite plugin                                          |
 | `/node`                        | Node `createHonoServer`, options, and `createGetLoadContext`                          |
 | `/bun`                         | Bun `createHonoServer`, options, and `createGetLoadContext`                           |
-| `/deno`                        | Deno `createHonoServer`, options, and `createGetLoadContext`                          |
 | `/cloudflare`                  | Cloudflare `createHonoServer`, options, and `createGetLoadContext`                    |
 | `/aws-lambda`                  | AWS handler factory, options, and `createGetLoadContext`                              |
 | `/middleware`                  | `cache(seconds)` static-response middleware                                           |

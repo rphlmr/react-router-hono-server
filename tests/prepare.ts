@@ -39,7 +39,7 @@ async function resolveLatestCompatibleVersions() {
     "@react-router/dev": 8,
     "@react-router/fs-routes": 8,
     "@react-router/node": 8,
-    hono: 4,
+    hono: 5,
     react: 19,
     "react-dom": 19,
     "react-router": 8,

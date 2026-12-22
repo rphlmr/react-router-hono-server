@@ -7,7 +7,6 @@ Each adapter has a repository-owned image that reproduces its job from
 | ------------------ | ---------------------------------------- |
 | Node.js            | `vp run test:node:nightly:docker`       |
 | Bun                | `vp run test:bun:nightly:docker`        |
-| Deno               | `vp run test:deno:nightly:docker`       |
 | Cloudflare Workers | `vp run test:cloudflare:nightly:docker` |
 | AWS Lambda         | `vp run test:aws:nightly:docker`        |
 

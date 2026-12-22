@@ -62,11 +62,11 @@ test("installed CLI reveals a working file and infers Node by default", async ()
   expect((await app.fetch("/")).status).toBe(200);
 });
 
-test("installed CLI reveals a folder and infers every explicit runtime", async () => {
+test("installed CLI reveals supported runtimes and preserves existing files for unsupported ones", async () => {
   app = await ProductionFixture.create("basic", "node");
   const cases = [
+    ["node", "node"],
     ["bun", "bun"],
-    ["deno", "deno"],
     ["cloudflare", "cloudflare"],
     ["aws", "aws-lambda"],
   ] as const;
@@ -79,6 +79,11 @@ test("installed CLI reveals a folder and infers every explicit runtime", async (
     await runCli("reveal", "folder");
     expect(await app.read("app/server/index.ts")).toBe(serverSource(adapter));
   }
+
+  await app.edit("vite.config.ts", 'reactRouterHonoServer({ runtime: "deno" });');
+  const existing = await app.read("app/server.ts");
+  await expect(runCli("reveal", "file")).rejects.toThrow('Unsupported runtime "deno"');
+  expect(await app.read("app/server.ts")).toBe(existing);
 });
 
 test("React Router reveals working Node server and client entries", async () => {

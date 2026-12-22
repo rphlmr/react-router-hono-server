@@ -32,10 +32,7 @@ import {
 export { createGetLoadContext };
 
 type CustomBunServer = Bun.Serve.Options<unknown, string>;
-
-// Module-level references for graceful shutdown
-let serverInstance: ReturnType<typeof Bun.serve> | undefined;
-let shutdownCallback: (() => Promise<void> | void) | undefined;
+type BunServer = CustomBunServer | Bun.Server<unknown>;
 
 interface HonoBunServerOptions<E extends Env = BlankEnv> extends HonoServerOptionsBase<E> {
   /**
@@ -86,16 +83,16 @@ export type HonoServerOptions<E extends Env = BlankEnv> =
   | HonoServerOptionsWithoutWebSocket<E>;
 
 /**
- * Create a Hono server
+ * Return the running Bun server in production and the fetch options for Vite and prerendering.
  *
  * @param HonoServerOptions options {@link HonoServerOptions} - The configuration options for the server
  */
 export async function createHonoServer<E extends Env = BlankEnv>(
   options?: HonoServerOptionsWithoutWebSocket<E>,
-): Promise<CustomBunServer>;
+): Promise<BunServer>;
 export async function createHonoServer<E extends Env = BlankEnv>(
   options?: HonoServerOptionsWithWebSocket<E>,
-): Promise<CustomBunServer>;
+): Promise<BunServer>;
 export async function createHonoServer<E extends Env = BlankEnv>(options?: HonoServerOptions<E>) {
   const build = await importBuild();
   const basename = import.meta.env.REACT_ROUTER_HONO_SERVER_BASENAME;
@@ -109,11 +106,6 @@ export async function createHonoServer<E extends Env = BlankEnv>(options?: HonoS
   const PRODUCTION = mode === "production";
   const clientBuildPath = `${import.meta.env.REACT_ROUTER_HONO_SERVER_BUILD_DIRECTORY}/client`;
   const vitePublicPath = classifyVitePublicPath(import.meta.env.REACT_ROUTER_HONO_SERVER_VITE_BASE);
-
-  // Store the shutdown callback for use in shutdown()
-  if (PRODUCTION && mergedOptions.onGracefulShutdown) {
-    shutdownCallback = mergedOptions.onGracefulShutdown;
-  }
 
   const app = new Hono<E>(mergedOptions.app);
   const { upgradeWebSocket, injectWebSocket } = await createWebSocket({
@@ -134,7 +126,7 @@ export async function createHonoServer<E extends Env = BlankEnv>(options?: HonoS
    * Serve assets files from build/client/assets
    */
   if (!isReactRouterBuildRequest()) {
-    const { serveStatic } = await import("hono/bun");
+    const { serveStatic } = await import("@hono/bun");
     const rewriteClientAssetsPath: NonNullable<ServeStaticOptions<E>["rewriteRequestPath"]> =
       composeViteAssetRewriteRequestPath(
         vitePublicPath,
@@ -208,7 +200,7 @@ export async function createHonoServer<E extends Env = BlankEnv>(options?: HonoS
     app.route(`${basename}.data`, reactRouterApp);
   }
 
-  let server: CustomBunServer = {
+  const serverOptions = {
     ...mergedOptions.customBunServer,
     fetch: app.fetch,
     port: mergedOptions.port,
@@ -216,52 +208,42 @@ export async function createHonoServer<E extends Env = BlankEnv>(options?: HonoS
   } as CustomBunServer;
 
   if (PRODUCTION && !isReactRouterBuildRequest()) {
-    server = injectWebSocket(server);
-
-    // Actually start the server in production and store reference for graceful shutdown
-    serverInstance = Bun.serve(server);
-
-    // Automatically register signal handlers if graceful shutdown is enabled
-    if (shutdownCallback != null) {
-      // Graceful shutdown handler
+    const server = Bun.serve(injectWebSocket(serverOptions));
+    const { onGracefulShutdown } = mergedOptions;
+    if (onGracefulShutdown) {
       let gracefulShutdownInProgress = false;
       const gracefulShutdown = async (signal: string) => {
-        if (gracefulShutdownInProgress) return; // Prevent multiple invocations
+        if (gracefulShutdownInProgress) return;
         gracefulShutdownInProgress = true;
         try {
-          if (serverInstance != null) {
-            console.log(`\n📡 Received ${signal}, shutting down gracefully...`);
-            await serverInstance.stop(false); // false = wait for active connections to complete
-            console.log("Server stopped, all requests completed");
-
-            // Execute user's cleanup callback
-            if (shutdownCallback) {
-              console.log("🧹 Running cleanup tasks...");
-              await shutdownCallback();
-              console.log("✅ Cleanup complete!");
-            }
-
-            console.log("👋 Graceful shutdown completed");
-          }
+          console.log(`\n📡 Received ${signal}, shutting down gracefully...`);
+          await server.stop(false);
+          console.log("Server stopped, all requests completed");
+          console.log("🧹 Running cleanup tasks...");
+          await onGracefulShutdown();
+          console.log("✅ Cleanup complete!");
+          console.log("👋 Graceful shutdown completed");
           process.exit(0);
         } catch (error) {
           console.error("❌ Shutdown failed:", error);
           process.exit(1);
         }
       };
-      if (serverInstance != null) {
-        // we have a server to shut down, and a callback - bind to signals
-        process.on("SIGTERM", () => void gracefulShutdown("SIGTERM"));
-        process.on("SIGINT", () => void gracefulShutdown("SIGINT"));
-        console.log("✅ Graceful shutdown enabled. Press Ctrl+C to shutdown gracefully.");
-      }
+      process.on("SIGTERM", () => void gracefulShutdown("SIGTERM"));
+      process.on("SIGINT", () => void gracefulShutdown("SIGINT"));
+      console.log("✅ Graceful shutdown enabled. Press Ctrl+C to shutdown gracefully.");
     }
-  } else if (mergedOptions.useWebSocket) {
+
+    // Exporting the options here makes Bun start a second listener on the same port.
+    return server;
+  }
+
+  if (mergedOptions.useWebSocket) {
     const websocketAttached = attachWebSocketToVite(injectWebSocket);
     if (websocketAttached) {
       console.log("🚧 Running in development mode");
     }
   }
 
-  return server;
+  return serverOptions;
 }

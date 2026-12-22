@@ -11,7 +11,6 @@ import {
   type CommandResult,
   getFreePort,
   type ManagedProcess,
-  runCommand,
   waitForHttp,
 } from "./process";
 
@@ -179,28 +178,11 @@ async function createPreparedFixture(name: FixtureName, runtime: RuntimeName) {
 
     const launcher = getLauncher(runtime);
     const artifact = await findPackageArtifact();
-    let packageSource = artifact;
-    if (runtime === "deno") {
-      // Deno links file: tarballs as files and does not install dependencies declared by local directories.
-      packageSource = path.join(cwd, ".package-artifact");
-      await mkdir(packageSource);
-      await runCommand({
-        command: "tar",
-        args: ["-xzf", artifact, "--strip-components=1", "-C", packageSource],
-        cwd,
-      });
-    }
     const manifestPath = path.join(cwd, "package.json");
     const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
     manifest.scripts = launcher.scripts;
     Object.assign(manifest.dependencies, launcher.dependencies);
-    manifest.dependencies["react-router-hono-server"] = `file:${packageSource}`;
-    if (runtime === "deno") {
-      const packageManifest = JSON.parse(
-        await readFile(path.join(packageSource, "package.json"), "utf8"),
-      );
-      Object.assign(manifest.dependencies, packageManifest.dependencies);
-    }
+    manifest.dependencies["react-router-hono-server"] = `file:${artifact}`;
     if (process.env.RRHS_LATEST_COMPATIBLE === "1") {
       const versions = JSON.parse(
         await readFile(path.join(ARTIFACT_DIRECTORY, "latest-versions.json"), "utf8"),

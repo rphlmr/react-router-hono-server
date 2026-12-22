@@ -9,9 +9,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-import type { Runtime } from "./types/runtime";
-
 import { isReactRouterBuildRequest } from "./react-router-build-request";
+import { getAdapterEntryPoint, type Runtime } from "./runtime";
 import { classifyVitePublicPath, vitePathnamePrefix } from "./vite-public-path";
 
 type MetaEnv<T> = {
@@ -65,8 +64,8 @@ const REACT_ROUTER_SERVER_BUILD_MODULE_ID = "\0virtual:react-router/server-build
 const VIRTUAL_MODULE_ID = "\0virtual:react-router-hono-server/server";
 
 export function reactRouterHonoServer(options: ReactRouterHonoServerPluginOptions = {}): Plugin {
-  const runtime: Runtime = options.runtime || "node";
-  const adapterEntryPoint = runtime === "aws" ? "aws-lambda" : runtime;
+  const runtime = options.runtime ?? "node";
+  const adapterEntryPoint = getAdapterEntryPoint(runtime);
   let pluginConfig: PluginConfig;
   let devServerPlugin: Plugin | undefined;
   let previewAppPromise:
@@ -105,7 +104,7 @@ export function reactRouterHonoServer(options: ReactRouterHonoServerPluginOption
         );
       }
     },
-    config(config, env) {
+    config(config) {
       pluginConfig = resolvePluginConfig(config, options);
 
       if (!pluginConfig) {
@@ -113,8 +112,6 @@ export function reactRouterHonoServer(options: ReactRouterHonoServerPluginOption
       }
 
       const serverEntryPoint = pluginConfig.serverEntryPoint;
-      const denoDevReactExternals =
-        runtime === "deno" && env.mode === "development" ? ["react", "react-dom"] : [];
 
       const baseConfig = {
         // Define environment variables that are hot-swapped during development and SSR build
@@ -138,9 +135,6 @@ export function reactRouterHonoServer(options: ReactRouterHonoServerPluginOption
           // Ensure our package is not externalized during SSR build
           // This is necessary because we are using a virtual import to load the React Router server entry point
           noExternal: ["react-router-hono-server"],
-          // Vite's ESM SSR runner cannot evaluate CJS `react-dom/server.*` (`require is not defined`).
-          // In Deno dev, let Deno's npm loader handle React instead of inlining those files.
-          ...(runtime === "cloudflare" ? {} : { external: [...denoDevReactExternals] }),
           optimizeDeps:
             runtime === "bun" ? { include: ["react-dom/server"], exclude: ["react"] } : undefined,
         },
@@ -168,24 +162,8 @@ export function reactRouterHonoServer(options: ReactRouterHonoServerPluginOption
         };
       }
 
-      if (runtime === "deno" && env.mode !== "development") {
-        // Official react-dom `deno` condition. Do not apply this alias in Vite
-        // dev: it forces a CJS file path that Vite's ESM runner evaluates with
-        // `require`, which Deno does not provide.
-        resolve.alias = {
-          "react-dom/server": "react-dom/server.browser",
-        };
-      }
-
       const ssrConfig = {
-        resolve: {
-          ...resolve,
-          ...(denoDevReactExternals.length > 0
-            ? {
-                external: denoDevReactExternals,
-              }
-            : {}),
-        },
+        resolve,
         build: {
           rollupOptions: {
             ...(runtime === "cloudflare" ? {} : { input: serverEntryPoint }),
@@ -254,31 +232,6 @@ export function reactRouterHonoServer(options: ReactRouterHonoServerPluginOption
         return;
       }
 
-      let adapter: DevServerOptions["adapter"] = nodeAdapter;
-
-      if (runtime === "bun") {
-        adapter = bunAdapter;
-      }
-
-      if (runtime === "deno") {
-        adapter = () => {
-          if (typeof globalThis.navigator === "undefined") {
-            // @ts-expect-error not typed well
-            globalThis.navigator = {
-              userAgent: "Deno",
-            };
-          } else {
-            Object.defineProperty(globalThis.navigator, "userAgent", {
-              value: "Deno",
-              writable: false,
-            });
-          }
-          return {
-            env: Deno.env.toObject(),
-          };
-        };
-      }
-
       // Create and apply the Hono dev server plugin
       const vitePrefix = vitePathnamePrefix(classifyVitePublicPath(pluginConfig.viteBase));
       const appDirectory = pluginConfig.appDirectory
@@ -292,7 +245,7 @@ export function reactRouterHonoServer(options: ReactRouterHonoServerPluginOption
       const escapedVitePrefix = escapeRegExp(vitePrefix);
 
       devServerPlugin = honoDevServer({
-        adapter,
+        adapter: runtime === "bun" ? bunAdapter : nodeAdapter,
         injectClientScript: false,
         entry: pluginConfig.serverEntryPoint,
         export: options.dev?.export || "default",

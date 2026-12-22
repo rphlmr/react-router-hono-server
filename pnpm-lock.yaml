@@ -17,6 +17,7 @@ catalogs:
       version: 5.1.1
 
 overrides:
+  '@hono/vite-dev-server>@hono/node-server': 2.1.13
   vite@*: npm:@voidzero-dev/vite-plus-core@8.3.8001
   vitest@*: 5.1.1
 
@@ -27,15 +28,24 @@ importers:
       '@drizzle-team/brocli':
         specifier: 0.12.1
         version: 0.12.1
+      '@hono/aws-lambda':
+        specifier: 1.0.3
+        version: 1.0.3(hono@5.0.5)
+      '@hono/bun':
+        specifier: 1.0.3
+        version: 1.0.3(hono@5.0.5)
+      '@hono/cloudflare-workers':
+        specifier: 1.0.1
+        version: 1.0.1(hono@5.0.5)
       '@hono/node-server':
-        specifier: 2.1.11
-        version: 2.1.11(hono@4.13.23)
-      '@hono/vite-dev-server':
-        specifier: 0.26.1
-        version: 0.26.1(hono@4.13.23)
+        specifier: 2.1.13
+        version: 2.1.13(hono@5.0.5)
       '@react-router/dev':
         specifier: ^8.5.3
         version: 8.5.3(@voidzero-dev/vite-plus-core@8.3.8001(@arethetypeswrong/core@0.18.5)(@types/node@24.19.4)(publint@0.3.25)(typescript@7.0.2)(yaml@2.9.0))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@7.2.0)(typescript@7.0.2)
+      minimatch:
+        specifier: 9.0.9
+        version: 9.0.9
       react-router:
         specifier: ^8.5.3
         version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -55,15 +65,15 @@ importers:
       '@cloudflare/workers-types':
         specifier: 5.20261129.1
         version: 5.20261129.1
+      '@hono/vite-dev-server':
+        specifier: 0.26.1
+        version: 0.26.1(hono@5.0.5)
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
       '@types/bun':
         specifier: 1.4.5
         version: 1.4.5
-      '@types/deno':
-        specifier: 2.7.0
-        version: 2.7.0
       '@types/node':
         specifier: 24.19.4
         version: 24.19.4
@@ -77,8 +87,8 @@ importers:
         specifier: 'catalog:'
         version: 5.1.1(@vitest/browser@5.1.1)(vitest@5.1.1)
       hono:
-        specifier: 4.13.23
-        version: 4.13.23
+        specifier: 5.0.5
+        version: 5.0.5
       npm-run-all:
         specifier: 4.1.5
         version: 4.1.5
@@ -286,14 +296,26 @@ packages:
   '@drizzle-team/brocli@0.12.1':
     resolution: {integrity: sha512-yHwomvolVafvUXhy5TdiJVkuNCxXn+bKOs2aWiWEQh/5YaV97Oa/abJz3dmx7lxgIUsUlS1Jl4mEfvJPo3YsVw==}
 
-  '@hono/node-server@1.19.17':
-    resolution: {integrity: sha512-dSneS5qhiauZWGDCeK4o695Xd9nUNjviSZCMQrj10eetr8Uln1ucn6bbphOM6UynAMMtNIzZNSpL9vnASJwrPQ==}
-    engines: {node: '>=18.14.1'}
+  '@hono/aws-lambda@1.0.3':
+    resolution: {integrity: sha512-EIj0KgAhUXtd2tIIWDyql9nEwFer+DzliaSW9lKA+zlkKnxR6NmzgGZgbctiDhH5yrzEWRBayFu7beR6BYM35A==}
+    engines: {node: '>=16.9.0'}
     peerDependencies:
-      hono: ^4
+      hono: '>=4.13.9 || ^5.0.0-0'
 
-  '@hono/node-server@2.1.11':
-    resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
+  '@hono/bun@1.0.3':
+    resolution: {integrity: sha512-1wbXG+EUJw7q96U/KOLudYF3Qd8FAvmteh/p7oFofEYcpuOD7Y3B0l6alafU4+58ubtEldIW+gMDNGBIQ+VEQQ==}
+    engines: {node: '>=16.9.0'}
+    peerDependencies:
+      hono: '>=4.13.9 || ^5.0.0-0'
+
+  '@hono/cloudflare-workers@1.0.1':
+    resolution: {integrity: sha512-mKhDaW1N6F0WEMMsQh2v6HKyeNtNkK1wzjiW2yKF53HGf5nCElLWsPYFWGQJYLS1mugSfY7VsFsLKOTANkR6xQ==}
+    engines: {node: '>=16.9.0'}
+    peerDependencies:
+      hono: '>=4.13.9 || ^5.0.0-0'
+
+  '@hono/node-server@2.1.13':
+    resolution: {integrity: sha512-/GunSCimhJKMmv3jREzs5qk1DlWxjETtyxlqsQBSEsG7LUUeVpD2VEwrDsCqU4jdedRodnhJpOHW/64iugnQiw==}
     engines: {node: '>=20'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
@@ -733,9 +755,6 @@ packages:
 
   '@types/deep-eql@4.0.2':
     resolution: {integrity: sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw==}
-
-  '@types/deno@2.7.0':
-    resolution: {integrity: sha512-Y6fWcV8KpYeO3Lik/RiYnUxtr/LWqoeACciU0CA+dr1U/45tGgaX3HWQQAPCNN53raN4Rr4Fht4y6qsUH57fDA==}
 
   '@types/estree@1.0.9':
     resolution: {integrity: sha512-GhdPgy1el4/ImP05X05Uw4cw2/M93BCUmnEvWZNStlCzEKME4Fkk+YpoA5OiHNQmoS7Cafb8Xa3Pya8m1Qrzeg==}
@@ -1527,9 +1546,9 @@ packages:
   highlight.js@10.7.3:
     resolution: {integrity: sha512-tzcUFauisWKNHaRkN4Wjl/ZA07gENAjFl3J/c480dprkGTg5EQstgaNFqBfUqCq54kZRIEcreTsAgF/m2quD7A==}
 
-  hono@4.13.23:
-    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
-    engines: {node: '>=16.9.0'}
+  hono@5.0.5:
+    resolution: {integrity: sha512-mvf36xYOsOlniL5LK7y1wyFKoF3YjoMDn82/IXNgTsYy9XXkpgr3/sfasrgo+ezNMwFjdS9uTOIjiHvtSztumw==}
+    engines: {node: '>=22.12.0'}
 
   hosted-git-info@2.8.9:
     resolution: {integrity: sha512-mxIDAb9Lsm6DoOJ7xH+5+X4y1LU/4Hi50L9C5sIswK3JzULS4bwk1FvjdBgvYR4bzT4tuUQiC15FE2f5HbLvYw==}
@@ -2696,18 +2715,26 @@ snapshots:
 
   '@drizzle-team/brocli@0.12.1': {}
 
-  '@hono/node-server@1.19.17(hono@4.13.23)':
+  '@hono/aws-lambda@1.0.3(hono@5.0.5)':
     dependencies:
-      hono: 4.13.23
+      hono: 5.0.5
 
-  '@hono/node-server@2.1.11(hono@4.13.23)':
+  '@hono/bun@1.0.3(hono@5.0.5)':
     dependencies:
-      hono: 4.13.23
+      hono: 5.0.5
 
-  '@hono/vite-dev-server@0.26.1(hono@4.13.23)':
+  '@hono/cloudflare-workers@1.0.1(hono@5.0.5)':
     dependencies:
-      '@hono/node-server': 1.19.17(hono@4.13.23)
-      hono: 4.13.23
+      hono: 5.0.5
+
+  '@hono/node-server@2.1.13(hono@5.0.5)':
+    dependencies:
+      hono: 5.0.5
+
+  '@hono/vite-dev-server@0.26.1(hono@5.0.5)':
+    dependencies:
+      '@hono/node-server': 2.1.13(hono@5.0.5)
+      hono: 5.0.5
       minimatch: 9.0.9
 
   '@jridgewell/gen-mapping@0.3.13':
@@ -2980,8 +3007,6 @@ snapshots:
       assertion-error: 2.0.1
 
   '@types/deep-eql@4.0.2': {}
-
-  '@types/deno@2.7.0': {}
 
   '@types/estree@1.0.9': {}
 
@@ -3693,7 +3718,7 @@ snapshots:
 
   highlight.js@10.7.3: {}
 
-  hono@4.13.23: {}
+  hono@5.0.5: {}
 
   hosted-git-info@2.8.9: {}
 

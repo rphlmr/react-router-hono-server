@@ -65,7 +65,7 @@ describe("Vite base and React Router basename ownership", () => {
     await assertProductionBrowserBehavior(app);
   });
 
-  test.each(["node", "bun", "deno"] as const)(
+  test.each(["node", "bun"] as const)(
     "serves documents, data, and absolute-base assets on %s",
     async (runtime) => {
       const app = await startProduction("vite-base-same-prefix", runtime);

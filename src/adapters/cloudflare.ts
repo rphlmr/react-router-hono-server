@@ -1,5 +1,5 @@
 import type { Fetcher, RequestInit } from "@cloudflare/workers-types";
-import type { upgradeWebSocket } from "hono/cloudflare-workers";
+import type { upgradeWebSocket } from "@hono/cloudflare-workers";
 import type { BlankEnv } from "hono/types";
 
 import { type Env, Hono } from "hono";

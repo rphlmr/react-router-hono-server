@@ -8,7 +8,7 @@ if [[ ! -f /source/package.json ]]; then
 fi
 
 case "${RRHS_NIGHTLY_RUNTIME:-}" in
-  aws | bun | cloudflare | deno | node) ;;
+  aws | bun | cloudflare | node) ;;
   *)
     echo "RRHS_NIGHTLY_RUNTIME must name a supported runtime." >&2
     exit 1
