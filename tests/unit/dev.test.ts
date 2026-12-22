@@ -113,11 +113,15 @@ describe("reactRouterHonoServer virtual module", () => {
     expect(callHook(plugin, "load", "other-module")).toBeUndefined();
   });
 
+  test("rejects a removed runtime before generating a virtual import", () => {
+    // @ts-expect-error Old JavaScript configurations can still pass a removed runtime.
+    expect(() => reactRouterHonoServer({ runtime: "deno" })).toThrow('Unsupported runtime "deno"');
+  });
+
   test.each([
     [undefined, "node"],
     ["node", "node"],
     ["bun", "bun"],
-    ["deno", "deno"],
     ["cloudflare", "cloudflare"],
     ["aws", "aws-lambda"],
   ] as const)(
@@ -166,7 +170,7 @@ describe("reactRouterHonoServer config hook", () => {
       "import.meta.env.REACT_ROUTER_HONO_SERVER_BASENAME": '"/admin"',
       "import.meta.env.REACT_ROUTER_HONO_SERVER_VITE_BASE": '"/vite/"',
     });
-    expect(result.ssr).toMatchObject({ external: [], noExternal: ["react-router-hono-server"] });
+    expect(result.ssr.noExternal).toEqual(["react-router-hono-server"]);
     expect(result.environments.ssr.build.rollupOptions.input).toBe("src/custom-server.ts");
   });
 
@@ -175,7 +179,6 @@ describe("reactRouterHonoServer config hook", () => {
       runtime: "node",
       mode: "development",
       alias: undefined,
-      external: [],
       optimizeDeps: undefined,
       target: undefined,
     },
@@ -183,7 +186,6 @@ describe("reactRouterHonoServer config hook", () => {
       runtime: "aws",
       mode: "production",
       alias: undefined,
-      external: [],
       optimizeDeps: undefined,
       target: undefined,
     },
@@ -191,7 +193,6 @@ describe("reactRouterHonoServer config hook", () => {
       runtime: "bun",
       mode: "development",
       alias: { "react-dom/server": "react-dom/server.browser" },
-      external: [],
       optimizeDeps: { exclude: ["react"], include: ["react-dom/server"] },
       target: undefined,
     },
@@ -199,25 +200,8 @@ describe("reactRouterHonoServer config hook", () => {
       runtime: "cloudflare",
       mode: "development",
       alias: { "react-dom/server": "react-dom/server.edge" },
-      external: undefined,
       optimizeDeps: undefined,
       target: "webworker",
-    },
-    {
-      runtime: "deno",
-      mode: "development",
-      alias: undefined,
-      external: ["react", "react-dom"],
-      optimizeDeps: undefined,
-      target: undefined,
-    },
-    {
-      runtime: "deno",
-      mode: "production",
-      alias: { "react-dom/server": "react-dom/server.browser" },
-      external: [],
-      optimizeDeps: undefined,
-      target: undefined,
     },
   ] as const)(
     "returns the $runtime configuration in $mode mode",
@@ -226,13 +210,9 @@ describe("reactRouterHonoServer config hook", () => {
       const result = resolvePluginConfig(plugin, makeReactRouterConfig(), mode);
 
       expect(result.resolve.alias).toEqual(expected.alias);
-      expect(result.ssr.external).toEqual(expected.external);
       expect(result.ssr.optimizeDeps).toEqual(expected.optimizeDeps);
       expect(result.ssr.target).toBe(expected.target);
       expect(result.environments.ssr.resolve.alias).toEqual(expected.alias);
-      expect(result.environments.ssr.resolve.external).toEqual(
-        runtime === "deno" && mode === "development" ? ["react", "react-dom"] : undefined,
-      );
       expect(result.environments.ssr.build.rollupOptions.input).toBe(
         runtime === "cloudflare" ? undefined : "app/server.ts",
       );
@@ -438,37 +418,6 @@ describe("reactRouterHonoServer configureServer hook", () => {
     expect(mocks.honoDevServer).toHaveBeenCalledWith(
       expect.objectContaining({ adapter: mocks.bunAdapter }),
     );
-  });
-
-  test("creates a Deno adapter that exposes Deno environment variables", () => {
-    const navigatorDescriptor = Object.getOwnPropertyDescriptor(globalThis, "navigator");
-    const denoDescriptor = Object.getOwnPropertyDescriptor(globalThis, "Deno");
-    Object.defineProperty(globalThis, "navigator", {
-      configurable: true,
-      value: undefined,
-      writable: true,
-    });
-    Object.defineProperty(globalThis, "Deno", {
-      configurable: true,
-      value: { env: { toObject: vi.fn(() => ({ TOKEN: "secret" })) } },
-      writable: true,
-    });
-
-    try {
-      const plugin = reactRouterHonoServer({ runtime: "deno", serverEntryPoint: "app/server.ts" });
-      resolvePluginConfig(plugin);
-      callHook(plugin, "configureServer", makeServer());
-      const adapter = mocks.honoDevServer.mock.calls[0][0].adapter;
-
-      expect(adapter()).toEqual({ env: { TOKEN: "secret" } });
-      expect(adapter()).toEqual({ env: { TOKEN: "secret" } });
-      expect(globalThis.navigator.userAgent).toBe("Deno");
-    } finally {
-      if (navigatorDescriptor) Object.defineProperty(globalThis, "navigator", navigatorDescriptor);
-      else Reflect.deleteProperty(globalThis, "navigator");
-      if (denoDescriptor) Object.defineProperty(globalThis, "Deno", denoDescriptor);
-      else Reflect.deleteProperty(globalThis, "Deno");
-    }
   });
 
   test("binds the Vite server but skips Hono without React Router context or on Cloudflare", () => {

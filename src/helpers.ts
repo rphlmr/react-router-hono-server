@@ -9,8 +9,8 @@ import type * as WsModule from "ws";
 
 import { createMiddleware } from "hono/factory";
 
+import type { Runtime } from "./runtime";
 import type { HonoServerOptionsBase } from "./types/hono-server-options-base";
-import type { Runtime } from "./types/runtime";
 
 type NodeServer = Server | Http2Server | Http2SecureServer;
 
@@ -58,7 +58,7 @@ async function importNodeWebSocket(runtime: Runtime, mode: "development" | "prod
  *
  * It harmonizes the WebSocket implementation between supported runtimes.
  *
- * Node, Bun development, and Deno development use `@hono/node-server`.
+ * Node and Bun development use `@hono/node-server`.
  * Cloudflare always uses Workerd's native implementation.
  *
  * **Implementation details: It will strip unused code from other runtimes at build time**
@@ -74,7 +74,7 @@ export async function createWebSocket({ app, enabled }: Config): Promise<WebSock
   const runtime = import.meta.env.REACT_ROUTER_HONO_SERVER_RUNTIME as Runtime;
 
   if (runtime === "cloudflare") {
-    const { upgradeWebSocket } = await import("hono/cloudflare-workers");
+    const { upgradeWebSocket } = await import("@hono/cloudflare-workers");
 
     return {
       upgradeWebSocket: upgradeWebSocket as UpgradeWebSocket,
@@ -82,7 +82,7 @@ export async function createWebSocket({ app, enabled }: Config): Promise<WebSock
     };
   }
 
-  if (runtime === "node" || (DEV && (runtime === "bun" || runtime === "deno"))) {
+  if (runtime === "node" || (DEV && runtime === "bun")) {
     const [{ createAdaptorServer, upgradeWebSocket }, { WebSocketServer }] = await Promise.all([
       import("@hono/node-server"),
       importNodeWebSocket(runtime, mode),
@@ -107,8 +107,7 @@ export async function createWebSocket({ app, enabled }: Config): Promise<WebSock
   }
 
   if (runtime === "bun") {
-    const { createBunWebSocket } = await import("hono/bun");
-    const { upgradeWebSocket, websocket } = createBunWebSocket();
+    const { upgradeWebSocket, websocket } = await import("@hono/bun");
 
     return {
       upgradeWebSocket,
@@ -119,15 +118,6 @@ export async function createWebSocket({ app, enabled }: Config): Promise<WebSock
           websocket,
         };
       },
-    };
-  }
-
-  if (runtime === "deno") {
-    const { upgradeWebSocket } = await import("hono/deno");
-
-    return {
-      upgradeWebSocket: upgradeWebSocket as UpgradeWebSocket,
-      injectWebSocket: (server) => server,
     };
   }
 

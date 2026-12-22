@@ -1,3 +1,27 @@
+# Migrating from 4.x to 5.0
+
+Version 5 supports Node.js, Bun, Cloudflare Workers, and AWS Lambda. It removes `react-router-hono-server/deno` and `runtime: "deno"`.
+
+If you deploy to Deno, stay on 4.x with Hono 4 until you switch runtimes. Follow the [runtime guides](./README.md#runtime-guides) to update the Vite option, server import, and deployment scripts. Remove `customDenoServer` and move any required options to the new runtime's configuration.
+
+Version 5 requires Hono `^5.0.5`. Upgrade both packages together.
+
+```sh
+pnpm add react-router-hono-server@5 hono@^5.0.5
+```
+
+For the four supported runtimes, keep your existing `react-router-hono-server/*` imports, Vite plugin configuration, and `createHonoServer` options. The server installs the Hono adapters it uses, including `@hono/node-server` 2.
+
+If your app imports any of these Hono modules directly, install the corresponding package and update the import.
+
+| Hono 4 import | Hono 5 package and import |
+| --- | --- |
+| `hono/aws-lambda` | `@hono/aws-lambda` |
+| `hono/bun` | `@hono/bun` |
+| `hono/cloudflare-workers` | `@hono/cloudflare-workers` |
+
+Review custom middleware against [Hono's v5 migration guide](https://hono.dev/docs/guides/migrating-to-v5). In particular, Hono 5 cannot verify cookies signed by Hono 4. If you use Hono's signed cookie helpers for sessions, plan for users to sign in again.
+
 # Migrating from 3.x to 4.0
 
 Version 4 makes the currently supported runtime and dependency contract explicit. Perform a clean installation and verify the application on its real deployment runtime; a repository workspace link is no longer a representative test setup.

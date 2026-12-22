@@ -134,7 +134,7 @@ export async function createHonoServer<E extends Env = BlankEnv>(options?: HonoS
    * Serve assets files from build/client/assets
    */
   if (!isReactRouterBuildRequest()) {
-    const { serveStatic } = await import("hono/bun");
+    const { serveStatic } = await import("@hono/bun");
     const rewriteClientAssetsPath: NonNullable<ServeStaticOptions<E>["rewriteRequestPath"]> =
       composeViteAssetRewriteRequestPath(
         vitePublicPath,

@@ -12,7 +12,6 @@
   "editor.codeActionsOnSave": {
     "source.fixAll.oxc": "explicit"
   },
-  "deno.enable": false,
   "[toml]": {
     "editor.defaultFormatter": "tamasfe.even-better-toml"
   },

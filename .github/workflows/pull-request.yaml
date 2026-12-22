@@ -83,24 +83,6 @@ jobs:
       - run: vp install
       - run: vp run test:bun
 
-  deno:
-    name: Deno
-    runs-on: ubuntu-latest
-    env:
-      CHOKIDAR_USEPOLLING: "1"
-      RRHS_PLAYWRIGHT_CHANNEL: chrome
-    steps:
-      - uses: actions/checkout@v7
-      - uses: voidzero-dev/setup-vp@v1.22.1
-        with:
-          node-version: "24"
-          cache: true
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-      - run: vp install
-      - run: vp run test:deno
-
   cloudflare:
     name: Cloudflare Workers
     runs-on: ubuntu-latest

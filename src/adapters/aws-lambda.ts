@@ -1,8 +1,8 @@
 import type { BlankEnv } from "hono/types";
 
+import { handle, type LambdaContext, type LambdaEvent, streamHandle } from "@hono/aws-lambda";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { type Env, Hono } from "hono";
-import { handle, type LambdaContext, type LambdaEvent, streamHandle } from "hono/aws-lambda";
 import { createMiddleware } from "hono/factory";
 import { logger } from "hono/logger";
 import { createRequestHandler } from "react-router";

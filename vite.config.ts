@@ -114,7 +114,6 @@ export default defineConfig({
         "src/adapters/bun.ts",
         "src/adapters/cloudflare.ts",
         "src/adapters/aws-lambda.ts",
-        "src/adapters/deno.ts",
         "src/dev.ts",
         "src/middleware.ts",
         "src/http.ts",
@@ -126,6 +125,8 @@ export default defineConfig({
       dts: true,
       deps: {
         resolveDepSubpath: true,
+        // Keep the plugin's Hono 4-only Node dependency out of consumer installs.
+        onlyBundle: ["@hono/vite-dev-server"],
         neverBundle: ["react", "virtual:react-router/server-build"],
       },
     },
