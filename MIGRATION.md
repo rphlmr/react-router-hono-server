@@ -1,3 +1,73 @@
+# Migrating from 4.x to 5.0
+
+Version 5 supports Node.js, Bun, Cloudflare Workers, and AWS Lambda. It removes `react-router-hono-server/deno` and `runtime: "deno"`.
+
+If you deploy to Deno, stay on 4.x with Hono 4 until you switch runtimes. Follow the [runtime guides](./README.md#runtime-guides) to update the Vite option, server import, and deployment scripts. Remove `customDenoServer` and move any required options to the new runtime's configuration.
+
+Version 5 requires Hono `^5.0.5`. Upgrade both packages together.
+
+```sh
+pnpm add react-router-hono-server@5 hono@^5.0.5
+```
+
+For the four supported runtimes, keep your existing `react-router-hono-server/*` imports, `reactRouterHonoServer()` options, and `createHonoServer()` options. The server installs the Hono adapters it uses, including `@hono/node-server` 2.
+
+On Bun, keep `export default await createHonoServer()`. In production this now returns the active `Bun.Server` to avoid starting a second listener. If you previously modified the returned options, pass them through `customBunServer` instead.
+
+If you enable WebSockets on Node or develop with WebSockets on Bun, update the optional peer with `pnpm add ws@^8.23.4`. Cloudflare Workers and production Bun use native WebSockets.
+
+## Cloudflare Vite plugin v2
+
+When upgrading `@cloudflare/vite-plugin` to v2, migrate the Worker configuration too. The plugin now loads `cloudflare.config.ts` and uses `cf` for deployment. For an existing `wrangler.jsonc` project, run the following from the app root.
+
+```sh
+pnpm add -D @cloudflare/vite-plugin@2 cf
+pnpm exec cf migrate --wrangler-config wrangler.jsonc
+```
+
+Review the generated [Worker configuration](./README.md#configure-the-worker). Keep your server entrypoint, `nodejs_compat` and `ASSETS` binding. The Vite environment defaults to `ssr`. Keep `cloudflare()` first in the plugin list.
+
+Run `pnpm build` and `pnpm start` to verify the local preview. Replace deployment of the old Wrangler output with `pnpm exec cf deploy --prebuilt` after your build. See [Cloudflare's v2 migration guide](https://developers.cloudflare.com/workers/vite-plugin/v2-beta/).
+
+## Hono 5 breaking changes
+
+Check your own Hono routes and middleware, including code registered in `configure(app)`.
+
+**Reissue cookies signed by Hono 4.** Hono 5 includes the cookie name in the signature, so `getSignedCookie()` rejects older cookies even with the same secret. If you use these cookies for sessions, users may need to sign in again.
+
+### Modules and runtime adapters
+
+Hono 5 ships only ES modules. In a Vite app, use `"moduleResolution": "bundler"` in `tsconfig.json` so TypeScript can resolve imports such as `hono/cookie`.
+
+If your app imports a runtime adapter directly, install the corresponding package and update the import.
+
+| Hono 4 import | Hono 5 package and import |
+| --- | --- |
+| `hono/aws-lambda` | `@hono/aws-lambda` |
+| `hono/bun` | `@hono/bun` |
+| `hono/cloudflare-workers` | `@hono/cloudflare-workers` |
+
+For new middleware, use `defineMiddleware` from `hono/handler`. Hono 5 deprecates `createMiddleware` from `hono/factory`.
+
+### Requests, responses, and errors
+
+- `await c.req.json()` now yields `unknown` by default. Validate the body before reading its fields. If you already use Hono's JSON validator middleware, read the validated value with `c.req.valid("json")`.
+- When you call `c.req.query()` or `c.req.queries()` without a key, individual values can be `undefined`. Handle missing keys, for example with `const tags = c.req.queries().tag ?? []`.
+- `c.json(undefined)` now throws. Use `c.body(null, 204)` for an empty response or `c.json(null)` for a JSON `null`.
+- If a handler or middleware throws a string or plain object, Hono wraps it in an `Error`. Read the original value from `err.cause` in your `app.onError()` handler.
+
+### Routes and removed APIs
+
+Wildcard matching now follows the same rules across routers. For example, `/files/*/edit` requires one non-empty segment between `files` and `edit`. Replace optional parameters immediately after a wildcard, such as `/files/*/:name?`, with explicit routes.
+
+| Hono 4 | Hono 5 |
+| --- | --- |
+| `app.mount("/api", handler)` | Import `mount` from `hono/mount` and use `app.all("/api/*", mount(handler))`. |
+| `app.fire()` | For service workers, install `@hono/service-worker` and call its `fire(app)` helper. |
+| `c.req.routePath` and `c.req.matchedRoutes` | Import `routePath` and `matchedRoutes` from `hono/route` and call `routePath(c)` and `matchedRoutes(c)`. |
+
+See [Hono's v5 migration guide](https://hono.dev/docs/guides/migrating-to-v5) for the full list, including changes to auth middleware, JSX, and static site generation.
+
 # Migrating from 3.x to 4.0
 
 Version 4 makes the currently supported runtime and dependency contract explicit. Perform a clean installation and verify the application on its real deployment runtime; a repository workspace link is no longer a representative test setup.
@@ -12,7 +82,7 @@ Upgrade the application to:
 - Vite 8
 - Hono 4.13.23 or newer within 4.x
 - Bun 1.4 when using Bun, or Deno 2 when using Deno
-- the current supported-major Cloudflare Vite plugin and Wrangler 4 for Workers
+- Cloudflare Vite plugin v1 and Wrangler 4 for the Worker configuration shown below
 
 `@hono/node-server` 2 is now installed as an implementation dependency of this package. Remove it from the application's dependencies unless application code imports it directly.
 

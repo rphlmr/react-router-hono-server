@@ -1,8 +1,8 @@
 # Cloudflare Workers nightly container
 
 This image reproduces the Cloudflare Workers portion of
-`.github/workflows/nightly.yaml` with Node.js 24, Vite+, and the Playwright
-browsers available. The project dependencies provide Wrangler and workerd.
+`.github/workflows/nightly.yaml` with Node.js 26, Vite+, and the Playwright
+browsers available. The project dependencies provide the cf CLI and workerd.
 
 Run it from the repository root:
 

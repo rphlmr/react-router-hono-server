@@ -1,3 +1,4 @@
+import { readImportSpecifiers } from "bretelles";
 import { Hono } from "hono";
 import { execFileSync } from "node:child_process";
 import { readdir, readFile } from "node:fs/promises";
@@ -10,24 +11,35 @@ import { cache } from "../../src/middleware";
 const artifactDirectory = path.resolve(import.meta.dirname, "../../out/test-artifacts");
 
 describe("packed public surface", () => {
-  test("owns the Node server implementation dependency", async () => {
+  test("shares Hono 5 and installs the adapters and Vite plugin as dependencies", async () => {
     const artifacts = (await readdir(artifactDirectory)).filter((file) => file.endsWith(".tgz"));
     expect(artifacts).toHaveLength(1);
-    const manifest = JSON.parse(
-      execFileSync(
-        "tar",
-        ["-xOzf", path.join(artifactDirectory, artifacts[0]), "package/package.json"],
-        { encoding: "utf8" },
-      ),
-    );
+    const artifact = path.join(artifactDirectory, artifacts[0]);
+    const readPackedFile = (file: string) =>
+      execFileSync("tar", ["-xOzf", artifact, `package/${file}`], { encoding: "utf8" });
+    const manifest = JSON.parse(readPackedFile("package.json"));
 
     const sourceManifest = JSON.parse(
       await readFile(path.resolve(import.meta.dirname, "../../package.json"), "utf8"),
     );
-    const nodeServerVersion = manifest.dependencies["@hono/node-server"];
-    expect(nodeServerVersion).toBe(sourceManifest.dependencies["@hono/node-server"]);
-    expect(nodeServerVersion).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(manifest.peerDependencies["@hono/node-server"]).toBeUndefined();
+    expect(manifest.peerDependencies.hono).toMatch(/^\^5\.\d+\.\d+$/);
+    expect(manifest.dependencies.hono).toBeUndefined();
+    // pkg.pr.new uses the source manifest, whereas pnpm pack expands catalog references.
+    expect(manifest.dependencies).toEqual(sourceManifest.dependencies);
+    const file = "dist/dev.js";
+    const imports = readImportSpecifiers([{ file, text: readPackedFile(file) }]);
+    expect(imports.map(({ specifier }) => specifier)).toContain("@hono/vite-dev-server");
+
+    for (const dependency of [
+      "@hono/aws-lambda",
+      "@hono/bun",
+      "@hono/cloudflare-workers",
+      "@hono/node-server",
+      "@hono/vite-dev-server",
+    ]) {
+      expect(manifest.dependencies[dependency]).toMatch(/^\d+\.\d+\.\d+$/);
+      expect(manifest.peerDependencies[dependency]).toBeUndefined();
+    }
   });
 
   test("contains every declared export, declaration, runtime file, and binary", async () => {
@@ -50,8 +62,6 @@ describe("packed public surface", () => {
       "package/dist/adapters/node.d.ts",
       "package/dist/adapters/bun.js",
       "package/dist/adapters/bun.d.ts",
-      "package/dist/adapters/deno.js",
-      "package/dist/adapters/deno.d.ts",
       "package/dist/adapters/cloudflare.js",
       "package/dist/adapters/cloudflare.d.ts",
       "package/dist/adapters/aws-lambda.js",

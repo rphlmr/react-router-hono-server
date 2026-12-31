@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { fixtureBin, type ManagedProcess, runCommand, spawnProcess } from "./process";
 
-export type RuntimeName = "node" | "bun" | "deno" | "cloudflare" | "aws";
+export type RuntimeName = "node" | "bun" | "cloudflare" | "aws";
 
 export type RuntimeCapabilities = {
   browser: boolean;
@@ -14,6 +14,7 @@ export type RuntimeDefinition = {
   name: RuntimeName;
   packageManager: { command: string; installArgs: string[]; lockfile: string };
   dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
   scripts: { build: string; dev: string; start: string; typecheck: string };
   environment: NodeJS.ProcessEnv;
   capabilities: RuntimeCapabilities;
@@ -25,13 +26,17 @@ const commonScripts = {
   typecheck: "react-router typegen && tsc --noEmit",
 };
 
-const nodeDependencies = { "@react-router/node": "8.5.3" };
-const webSocketDependencies = { "@types/ws": "8.18.1", ws: "8.21.0" };
+const nodeDependencies = { "@react-router/node": "8.5.5" };
+const webSocketDependencies = { "@types/ws": "8.18.2", ws: "8.23.4" };
 
 export const runtimeDefinitions = {
   node: {
     name: "node",
-    packageManager: { command: "pnpm", installArgs: ["install"], lockfile: "pnpm-lock.yaml" },
+    packageManager: {
+      command: "pnpm",
+      installArgs: ["install", "--strict-peer-dependencies"],
+      lockfile: "pnpm-lock.yaml",
+    },
     dependencies: { ...nodeDependencies, ...webSocketDependencies },
     scripts: { ...commonScripts, start: "node ./build/server/index.js" },
     environment: {},
@@ -50,25 +55,14 @@ export const runtimeDefinitions = {
     environment: {},
     capabilities: { browser: true, webSocket: true, workerd: false },
   },
-  deno: {
-    name: "deno",
-    packageManager: {
-      command: "deno",
-      installArgs: ["install", "--allow-scripts", "--minimum-dependency-age=0"],
-      lockfile: "deno.lock",
-    },
-    dependencies: { ...webSocketDependencies },
-    scripts: {
-      ...commonScripts,
-      dev: "deno run --conditions=development --allow-all npm:@react-router/dev dev",
-      start: "deno run --allow-all ./build/server/index.js",
-    },
-    environment: {},
-    capabilities: { browser: true, webSocket: true, workerd: false },
-  },
   cloudflare: {
     name: "cloudflare",
-    packageManager: { command: "pnpm", installArgs: ["install"], lockfile: "pnpm-lock.yaml" },
+    packageManager: {
+      command: "pnpm",
+      installArgs: ["install", "--strict-peer-dependencies"],
+      lockfile: "pnpm-lock.yaml",
+    },
+    devDependencies: { "@cloudflare/vite-plugin": "2.2.3", cf: "1.4.0" },
     scripts: { ...commonScripts, dev: "vite dev", start: "vite preview" },
     environment: {},
     capabilities: { browser: true, webSocket: true, workerd: true },

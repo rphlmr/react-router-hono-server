@@ -1,7 +1,7 @@
 # Bun nightly container
 
 This image reproduces the Bun portion of `.github/workflows/nightly.yaml` with
-Node.js 24, the latest Bun release, Vite+, and the Playwright browsers already
+Node.js 26, the latest Bun release, Vite+, and the Playwright browsers already
 available.
 
 Run the nightly-compatible Bun tests from the repository root:

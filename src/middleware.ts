@@ -1,4 +1,4 @@
-import { createMiddleware } from "hono/factory";
+import { defineMiddleware } from "hono/handler";
 
 /**
  * Cache middleware
@@ -6,7 +6,7 @@ import { createMiddleware } from "hono/factory";
  * @param seconds - The number of seconds to cache
  */
 export function cache(seconds: number) {
-  return createMiddleware(async (c, next) => {
+  return defineMiddleware(async (c, next) => {
     if (!c.req.path.match(/\.[a-zA-Z0-9]+$/) || c.req.path.endsWith(".data")) {
       return next();
     }
