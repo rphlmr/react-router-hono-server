@@ -15,7 +15,7 @@ overrides:
   vite@*: "catalog:"
   vitest@*: "catalog:"
 minimumReleaseAgeExclude:
-  - "bretelles@0.2.0"
+  - "bretelles@0.3.0"
   - "@cloudflare/workers-types@5.20261229.1"
   - vite-plus
   - "@voidzero-dev/*"

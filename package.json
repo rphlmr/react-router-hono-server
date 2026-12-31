@@ -130,7 +130,7 @@
     "@types/react-dom": "19.3.0",
     "@types/ws": "8.18.2",
     "@vitest/coverage-v8": "catalog:",
-    "bretelles": "0.2.0",
+    "bretelles": "0.3.0",
     "hono": "5.0.7",
     "publint": "0.3.25",
     "react": "19.3.1",
