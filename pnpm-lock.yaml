@@ -9,9 +9,6 @@ catalogs:
     '@vitest/coverage-v8':
       specifier: 5.1.2
       version: 5.1.2
-    minimatch:
-      specifier: 11.0.31
-      version: 11.0.31
     vite:
       specifier: npm:@voidzero-dev/vite-plus-core@8.4.5000
       version: 8.4.5000
@@ -20,7 +17,7 @@ catalogs:
       version: 1.12.0
 
 overrides:
-  '@hono/vite-dev-server>minimatch': 11.0.31
+  '@hono/vite-dev-server>minimatch': ^11.0.8
   vite@*: npm:@voidzero-dev/vite-plus-core@8.4.5000
   vitest@*: 5.1.2
 
@@ -44,7 +41,7 @@ importers:
         specifier: 2.2.0
         version: 2.2.0(hono@5.0.7)
       minimatch:
-        specifier: 'catalog:'
+        specifier: 11.0.31
         version: 11.0.31
     devDependencies:
       '@arethetypeswrong/cli':

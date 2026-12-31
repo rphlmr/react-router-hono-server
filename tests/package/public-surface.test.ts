@@ -26,6 +26,8 @@ describe("packed public surface", () => {
     );
     expect(manifest.peerDependencies.hono).toMatch(/^\^5\.\d+\.\d+$/);
     expect(manifest.dependencies.hono).toBeUndefined();
+    // pkg.pr.new uses the source manifest, whereas pnpm pack expands catalog references.
+    expect(manifest.dependencies).toEqual(sourceManifest.dependencies);
     // Keep the Vite plugin's minimatch 9 dependency out of consumer installations.
     expect(manifest.dependencies["@hono/vite-dev-server"]).toBeUndefined();
     expect(manifest.dependencies.minimatch).toMatch(/^\d+\.\d+\.\d+$/);
@@ -35,7 +37,6 @@ describe("packed public surface", () => {
       "@hono/cloudflare-workers",
       "@hono/node-server",
     ]) {
-      expect(manifest.dependencies[adapter]).toBe(sourceManifest.dependencies[adapter]);
       expect(manifest.dependencies[adapter]).toMatch(/^\d+\.\d+\.\d+$/);
       expect(manifest.peerDependencies[adapter]).toBeUndefined();
     }
