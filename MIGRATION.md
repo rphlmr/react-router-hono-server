@@ -10,9 +10,24 @@ Version 5 requires Hono `^5.0.5`. Upgrade both packages together.
 pnpm add react-router-hono-server@5 hono@^5.0.5
 ```
 
-For the four supported runtimes, keep your existing `react-router-hono-server/*` imports, Vite plugin configuration, and `createHonoServer` options. The server installs the Hono adapters it uses, including `@hono/node-server` 2.
+For the four supported runtimes, keep your existing `react-router-hono-server/*` imports, `reactRouterHonoServer()` options, and `createHonoServer()` options. The server installs the Hono adapters it uses, including `@hono/node-server` 2.
 
 On Bun, keep `export default await createHonoServer()`. In production this now returns the active `Bun.Server` to avoid starting a second listener. If you previously modified the returned options, pass them through `customBunServer` instead.
+
+If you enable WebSockets on Node or develop with WebSockets on Bun, update the optional peer with `pnpm add ws@^8.23.4`. Cloudflare Workers and production Bun use native WebSockets.
+
+## Cloudflare Vite plugin v2
+
+When upgrading `@cloudflare/vite-plugin` to v2, migrate the Worker configuration too. The plugin now loads `cloudflare.config.ts` and uses `cf` for deployment. For an existing `wrangler.jsonc` project, run the following from the app root.
+
+```sh
+pnpm add -D @cloudflare/vite-plugin@2 cf
+pnpm exec cf migrate --wrangler-config wrangler.jsonc
+```
+
+Review the generated [Worker configuration](./README.md#configure-the-worker). Keep your server entrypoint, `nodejs_compat` and `ASSETS` binding. The Vite environment defaults to `ssr`. Keep `cloudflare()` first in the plugin list.
+
+Run `pnpm build` and `pnpm start` to verify the local preview. Replace deployment of the old Wrangler output with `pnpm exec cf deploy --prebuilt` after your build. See [Cloudflare's v2 migration guide](https://developers.cloudflare.com/workers/vite-plugin/v2-beta/).
 
 ## Hono 5 breaking changes
 
@@ -31,6 +46,8 @@ If your app imports a runtime adapter directly, install the corresponding packag
 | `hono/aws-lambda` | `@hono/aws-lambda` |
 | `hono/bun` | `@hono/bun` |
 | `hono/cloudflare-workers` | `@hono/cloudflare-workers` |
+
+For new middleware, use `defineMiddleware` from `hono/handler`. Hono 5 deprecates `createMiddleware` from `hono/factory`.
 
 ### Requests, responses, and errors
 
@@ -65,7 +82,7 @@ Upgrade the application to:
 - Vite 8
 - Hono 4.13.23 or newer within 4.x
 - Bun 1.4 when using Bun, or Deno 2 when using Deno
-- the current supported-major Cloudflare Vite plugin and Wrangler 4 for Workers
+- Cloudflare Vite plugin v1 and Wrangler 4 for the Worker configuration shown below
 
 `@hono/node-server` 2 is now installed as an implementation dependency of this package. Remove it from the application's dependencies unless application code imports it directly.
 

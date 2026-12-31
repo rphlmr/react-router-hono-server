@@ -182,6 +182,7 @@ async function createPreparedFixture(name: FixtureName, runtime: RuntimeName) {
     const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
     manifest.scripts = launcher.scripts;
     Object.assign(manifest.dependencies, launcher.dependencies);
+    Object.assign(manifest.devDependencies, launcher.devDependencies);
     manifest.dependencies["react-router-hono-server"] = `file:${artifact}`;
     if (process.env.RRHS_LATEST_COMPATIBLE === "1") {
       const versions = JSON.parse(

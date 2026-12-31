@@ -47,7 +47,7 @@ A passing source build alone would not detect packaging errors, peer dependency 
 2. The harness creates a fresh application under the operating system's temporary directory, with a name such as `react-router-hono-server-node-basic-*`.
 3. It copies the base fixture, applies an optional scenario fixture, and then applies the selected runtime overlay.
 4. It replaces the fixture scripts with the commands defined for that runtime in `tests/helpers/launchers.ts`.
-5. It installs the packed tarball with pnpm or Bun. Node fixtures use pnpm's strict peer checks to catch transitive conflicts with Hono.
+5. It installs the packed tarball with pnpm or Bun. Node and Cloudflare fixtures use pnpm's strict peer checks to catch transitive conflicts with Hono and WebSockets.
 6. It verifies that the installed adapter resolves outside the repository and that important peer dependencies have a single resolution.
 7. It runs `react-router typegen` followed by `tsc --noEmit`.
 8. The test builds or starts the application and verifies it through HTTP, browser automation, generated files, or the runtime's native handler interface.
@@ -131,7 +131,15 @@ The suite has two complementary compatibility layers.
 
 The pull request workflow uses the committed lockfile and the project's supported runtime versions.
 
-Separate jobs run package checks, Node.js and AWS tests, Bun tests, and Cloudflare Workers tests.
+The package job runs `vp run check`, unit tests and package checks. The Node job also runs the CLI and optional WebSocket dependency tests. The Bun job includes the cross-runtime Vite base tests because they need a Bun executable.
+
+### Architecture checks
+
+`vp run check` runs Vite+ and Bretelles. The server is a single package with four independent runtime entry points in `src/adapters`. Application code selects an adapter through the public package exports. Inside the package, adapters may use shared modules such as `src/helpers.ts` and `src/middleware.ts`. Shared modules and adapters must never import an adapter entry point, even for types.
+
+The Cloudflare adapter uses workerd APIs. Bretelles rejects direct runtime imports of Node built-ins, `ws`, and the Node, Bun and Lambda adapter packages there. Type-only Node imports have no runtime effect. The shared WebSocket helper chooses its implementation at runtime, so the integration suite also exercises the built Worker and the native Bun server.
+
+The Vite preview plugin imports the app's generated server from its configured output directory. Review that computed path when changing preview behavior. The signature reviews cover callbacks defined by AWS, Vite and Node.
 
 This answers: **does this change preserve the behavior and dependency set reviewed in the repository?**
 
@@ -141,7 +149,7 @@ Splitting runtimes into jobs makes failures attributable to a platform and preve
 
 The `Latest compatible runtimes` workflow runs every day at 03:30 and 15:30 UTC and can also be started manually.
 
-It installs the latest Node.js 24 and Bun releases, then runs package checks and each runtime suite in
+It installs the latest Node.js 26 and Bun releases, then runs package checks and each runtime suite in
 parallel jobs.
 
 The library's build toolchain stays pinned: TypeScript, Node types, Vite+, its Vite alias, Vitest, and coverage.
@@ -149,11 +157,11 @@ Dependabot bumps `vite-plus` only. The Dependabot PR workflow then runs `vp migr
 Other direct dependencies are updated before testing.
 
 Use `vp install` to select the pnpm version pinned in `package.json`. `pmOnFail: ignore` leaves version selection to Vite+
-and keeps the lockfile readable by Dependabot. pnpm 12.7.0 also fixes proxy handling in its binary downloader.
+and keeps the lockfile readable by Dependabot.
 
 The workflow sets `RRHS_LATEST_COMPATIBLE=1`.
 
-During test preparation, the harness queries the npm registry for the newest release within every supported major of the compatibility-sensitive dependencies. This includes React Router, React, Vite, Hono, the Cloudflare Vite plugin, Wrangler, and the Node adapter.
+During test preparation, the harness queries the npm registry for the newest release within each supported major of React Router, React, Vite, Hono, the Cloudflare Vite plugin, `cf`, and `ws`.
 
 Those resolved versions are injected into each isolated consumer before installation.
 
@@ -181,16 +189,17 @@ Its value is that failures appear within the daily compatibility cycle and ident
 Install dependencies and run everything:
 
 ```sh
-pnpm install
-pnpm test:suite
+vp install
+vp run check
+vp run test:suite
 ```
 
 Run one runtime or test layer while developing:
 
 | Command                | Coverage                                                                |
 | ---------------------- | ----------------------------------------------------------------------- |
-| `pnpm test:node`       | Node.js development, production, prerender, and WebSocket tests         |
-| `pnpm test:bun`        | Bun development, production, and prerender tests                        |
+| `pnpm test:node`       | Node.js development, production, prerender, WebSocket, and CLI tests   |
+| `pnpm test:bun`        | Bun development, production, prerender, WebSocket, and Vite base tests |
 | `pnpm test:cloudflare` | Cloudflare development, production, and prerender tests                 |
 | `pnpm test:aws`        | AWS Lambda production and prerender tests                               |
 | `pnpm test:package`    | Packed artifact, exports, types, and utilities                          |
@@ -218,7 +227,7 @@ It does not modify the repository lockfile.
 
 The complete suite requires:
 
-- Node.js and pnpm;
+- Node.js 24.24+ for the repository checks, including Bretelles, and the pinned pnpm version;
 - Bun 1.4 or newer;
 - Playwright Chromium and its system dependencies.
 

@@ -57,7 +57,7 @@ Upgrading from 4.x? Follow the [Hono 5 migration guide](./MIGRATION.md#migrating
 - React and React DOM `^19.3.0`, React Router `^8.5.3`, Vite 8.3 or newer, and Hono `^5.0.5` are supported.
 - This package installs the Hono runtime adapters. Add an adapter to your app's dependencies only if you import it directly.
 - Bun 1.4 or newer is required for Bun execution.
-- Cloudflare projects require the current `@cloudflare/vite-plugin`, Wrangler 4, an `ASSETS` binding, and the `nodejs_compat` compatibility flag.
+- The Cloudflare setup uses `@cloudflare/vite-plugin` 2, the `cf` CLI, an `ASSETS` binding, and the `nodejs_compat` compatibility flag.
 
 > [!IMPORTANT]
 > Keep the application and this package on one installation of React, React DOM, React Router, Hono, and Vite.
@@ -188,7 +188,7 @@ Use the folder form when the server has colocated modules:
 npx react-router-hono-server reveal folder
 ```
 
-The CLI infers the runtime from `vite.config.ts`. If it cannot find a runtime option, it generates a Node.js entry.
+The CLI reads the literal `runtime` in `reactRouterHonoServer()` from `vite.config.ts` without executing the config. Omitting the option selects Node.js. An unsupported runtime or a dynamic option that the CLI cannot resolve stops the command before it writes a file.
 
 > [!WARNING]
 > Run the command from the project root. The reveal command overwrites its target, so do not run it over an entry you have already customized.
@@ -325,7 +325,7 @@ bun run start
 ```sh
 pnpm remove @react-router/node @react-router/serve
 pnpm add react-router-hono-server hono
-pnpm add -D @cloudflare/vite-plugin @cloudflare/workers-types wrangler
+pnpm add -D @cloudflare/vite-plugin cf
 ```
 
 #### Configure Vite
@@ -342,7 +342,7 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [
-    cloudflare({ viteEnvironment: { name: "ssr" } }),
+    cloudflare(),
     reactRouterHonoServer({ runtime: "cloudflare" }),
     reactRouter(),
   ],
@@ -361,27 +361,27 @@ import { createHonoServer } from "react-router-hono-server/cloudflare";
 export default await createHonoServer();
 ```
 
-#### Configure Wrangler
+#### Configure the Worker
 
-Create `wrangler.jsonc`:
+Create `cloudflare.config.ts`. If you already have a Wrangler config, follow the [Cloudflare migration steps](./MIGRATION.md#cloudflare-vite-plugin-v2).
 
-<!-- canonical:cloudflare-wrangler -->
+<!-- canonical:cloudflare-config -->
 
-```jsonc
-{
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "my-react-router-worker",
-  "compatibility_date": "2026-08-11",
-  "compatibility_flags": ["nodejs_compat"],
-  "main": "./app/server.ts",
-  "assets": {
-    "directory": "./build/client",
-    "binding": "ASSETS",
+```ts
+import { bindings, defineConfig } from "cf/config";
+
+export default defineConfig({
+  worker: {
+    name: "my-react-router-worker",
+    compatibilityDate: "2026-08-11",
+    compatibilityFlags: ["nodejs_compat"],
+    entrypoint: "./app/server.ts",
+    env: { ASSETS: bindings.assets() },
   },
-}
+});
 ```
 
-The `ASSETS` binding connects the generated client directory to the Worker.
+The plugin connects the client build to `ASSETS` and generates Worker types during development and builds. Include `cloudflare.config.ts` and `.cloudflare/types` in your `tsconfig.json` if you use the generated bindings.
 
 #### Add scripts
 
@@ -409,7 +409,7 @@ pnpm build
 pnpm start
 ```
 
-Deploy the generated Worker with your normal Cloudflare workflow.
+The plugin writes the Worker and its assets to `.cloudflare/output`. To deploy a verified build, run `pnpm exec cf deploy --prebuilt`.
 
 #### Cloudflare runtime notes
 
@@ -576,7 +576,7 @@ and production.
 > [!NOTE]
 > Node always uses `@hono/node-server`.
 > Bun uses it only during Vite development.
-> Install the optional `ws` peer and its TypeScript declarations for those modes.
+> Install the optional `ws` peer (`^8.23.4`) and its TypeScript declarations for those modes.
 >
 > Bun uses its native Hono adapter in production and does not load `ws`.
 >
@@ -584,7 +584,7 @@ and production.
 > Vite development and production, so it never requires `ws`.
 
 ```sh
-pnpm add ws
+pnpm add ws@^8.23.4
 pnpm add -D @types/ws
 ```
 

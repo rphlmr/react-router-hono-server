@@ -44,5 +44,6 @@ test.each([
   await expect(createWebSocket({ app: new Hono(), enabled: true })).resolves.toEqual({
     upgradeWebSocket: expect.any(Function),
     injectWebSocket: expect.any(Function),
+    ...(runtime === "bun" && { bunWebSocket: expect.any(Object) }),
   });
 });

@@ -94,7 +94,13 @@ async function preparePrerenderVariant(
   },
 ): Promise<PrerenderVariant> {
   const documentPrefix = options.basename ? `${options.basename.replace(/^\/+|\/+$/g, "")}/` : "";
-  const clientDirectory = `${options.buildDirectory}/client/${documentPrefix}`;
+  // Cloudflare Vite v2 moves both SSR and SPA assets into the Worker build output.
+  const clientRoot = (buildDirectory: string) =>
+    app.runtime === "cloudflare"
+      ? ".cloudflare/output/v1/workers/default/assets"
+      : `${buildDirectory}/client`;
+  const clientDirectory = `${clientRoot(options.buildDirectory)}/${documentPrefix}`;
+  const spaDirectory = clientRoot(options.spaBuildDirectory);
 
   await app.edit("react-router.config.ts", createConfig(options, { ssr: true, prerender: "true" }));
   await app.build();
@@ -127,9 +133,9 @@ async function preparePrerenderVariant(
   );
   await app.build();
   const spa = {
-    rootHtml: await app.read(`${options.spaBuildDirectory}/client/${documentPrefix}index.html`),
+    rootHtml: await app.read(`${spaDirectory}/${documentPrefix}index.html`),
     fallbackHtml: await app.read(
-      `${options.spaBuildDirectory}/client/${options.basename ? "index.html" : "__spa-fallback.html"}`,
+      `${spaDirectory}/${options.basename ? "index.html" : "__spa-fallback.html"}`,
     ),
   };
 

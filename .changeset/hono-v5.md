@@ -8,6 +8,12 @@ Remove the Deno adapter and the `runtime: "deno"` option. Deno apps can stay on 
 
 Return the running Bun server in production so the default export does not start a second listener on the same port.
 
+Update the optional `ws` peer to `^8.23.4` for WebSockets on Node and in Bun development.
+
+`reveal` now reads the runtime from the Hono plugin call in `vite.config.ts`. If it cannot resolve the runtime statically, it stops before writing the server entry.
+
+Update the Cloudflare setup to Vite plugin v2 and the `cf` CLI. If upgrading that plugin, [migrate your Wrangler configuration](https://developers.cloudflare.com/workers/vite-plugin/v2-beta/) to `cloudflare.config.ts` and deploy the build with `cf deploy --prebuilt`.
+
 Check custom routes and middleware against the [Hono 5 migration guide](https://hono.dev/docs/guides/migrating-to-v5).
 
 - Reissue cookies signed by Hono 4. Users with sessions backed by those cookies may need to sign in again.

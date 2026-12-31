@@ -3,7 +3,7 @@ import type { upgradeWebSocket } from "@hono/cloudflare-workers";
 import type { BlankEnv } from "hono/types";
 
 import { type Env, Hono } from "hono";
-import { createMiddleware } from "hono/factory";
+import { defineMiddleware } from "hono/handler";
 import { logger } from "hono/logger";
 import { createRequestHandler } from "react-router";
 
@@ -100,12 +100,7 @@ export async function createHonoServer<E extends Env = BlankEnv>(options?: HonoS
       serveCloudflareAssets(),
     );
   } else {
-    const { serveStatic } = await import("@hono/node-server/serve-static");
-    app.use(
-      "*",
-      cache(60 * 60), // 1 hour
-      serveStatic({ root: "./public" }),
-    );
+    // The Cloudflare Vite plugin serves public files before requests reach workerd.
     app.use(bindIncomingRequestSocketInfo());
   }
 
@@ -141,7 +136,7 @@ export async function createHonoServer<E extends Env = BlankEnv>(options?: HonoS
   reactRouterApp.use(async (c, next) => {
     const build = await importBuild();
 
-    return createMiddleware(async (c) => {
+    return defineMiddleware(async (c) => {
       const requestHandler = createRequestHandler(build, mode);
       const loadContext = mergedOptions.getLoadContext?.(c, { build, mode });
       return requestHandler(
@@ -173,7 +168,7 @@ let warned = false;
  * https://github.com/sergiodxa/remix-hono/blob/main/src/cloudflare.ts
  */
 function serveCloudflareAssets(vitePublicPath?: VitePublicPath) {
-  return createMiddleware(async (c, next) => {
+  return defineMiddleware(async (c, next) => {
     const binding = c.env?.ASSETS as Fetcher | undefined;
 
     if (!binding) {

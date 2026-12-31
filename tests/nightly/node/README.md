@@ -1,7 +1,7 @@
 # Node.js nightly container
 
 This image reproduces the Node.js portion of `.github/workflows/nightly.yaml`
-with Node.js 24, Vite+, and the Playwright browsers available.
+with Node.js 26, Vite+, and the Playwright browsers available.
 
 Run it from the repository root:
 

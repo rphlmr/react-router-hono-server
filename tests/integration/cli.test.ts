@@ -80,10 +80,30 @@ test("installed CLI reveals supported runtimes and preserves existing files for 
     expect(await app.read("app/server/index.ts")).toBe(serverSource(adapter));
   }
 
-  await app.edit("vite.config.ts", 'reactRouterHonoServer({ runtime: "deno" });');
   const existing = await app.read("app/server.ts");
-  await expect(runCli("reveal", "file")).rejects.toThrow('Unsupported runtime "deno"');
-  expect(await app.read("app/server.ts")).toBe(existing);
+  for (const config of [
+    'reactRouterHonoServer({ runtime: "deno" });',
+    'reactRouterHonoServer({ "runtime" : `deno` });',
+    'import * as hono from "react-router-hono-server/dev"; hono.reactRouterHonoServer({ runtime: "deno" });',
+  ]) {
+    await app.edit("vite.config.ts", config);
+    await expect(runCli("reveal", "file")).rejects.toThrow('Unsupported runtime "deno"');
+    expect(await app.read("app/server.ts")).toBe(existing);
+  }
+
+  await app.edit(
+    "vite.config.ts",
+    `import { reactRouterHonoServer as server } from "react-router-hono-server/dev";
+    // runtime: "deno"
+    otherPlugin({ runtime: "node" });
+    server({ runtime: "bun" as const });`,
+  );
+  await runCli("reveal", "folder");
+  expect(await app.read("app/server/index.ts")).toBe(serverSource("bun"));
+
+  await app.edit("vite.config.ts", "reactRouterHonoServer({ runtime: process.env.RUNTIME });");
+  await expect(runCli("reveal", "folder")).rejects.toThrow("Cannot infer the runtime");
+  expect(await app.read("app/server/index.ts")).toBe(serverSource("bun"));
 });
 
 test("React Router reveals working Node server and client entries", async () => {

@@ -5,7 +5,7 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [
-    cloudflare({ viteEnvironment: { name: "ssr" }, inspectorPort: false }),
+    cloudflare({ inspectorPort: false }),
     reactRouterHonoServer({ runtime: "cloudflare" }),
     reactRouter(),
   ],

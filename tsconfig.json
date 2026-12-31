@@ -12,7 +12,7 @@
     "outDir": "./dist",
     "noEmit": true
   },
-  "include": ["src/**/*", "tests/**/*", "cli.ts", "vite.config.ts"],
+  "include": ["src/**/*", "tests/**/*", "bretelles.config.ts", "vite.config.ts"],
   "exclude": [
     "node_modules",
     "dist",

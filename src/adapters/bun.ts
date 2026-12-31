@@ -2,7 +2,7 @@ import type { ServeStaticOptions } from "hono/serve-static";
 import type { BlankEnv } from "hono/types";
 
 import { type Env, Hono } from "hono";
-import { createMiddleware } from "hono/factory";
+import { defineMiddleware } from "hono/handler";
 import { logger } from "hono/logger";
 import { createRequestHandler } from "react-router";
 
@@ -108,7 +108,7 @@ export async function createHonoServer<E extends Env = BlankEnv>(options?: HonoS
   const vitePublicPath = classifyVitePublicPath(import.meta.env.REACT_ROUTER_HONO_SERVER_VITE_BASE);
 
   const app = new Hono<E>(mergedOptions.app);
-  const { upgradeWebSocket, injectWebSocket } = await createWebSocket({
+  const { upgradeWebSocket, injectWebSocket, bunWebSocket } = await createWebSocket({
     app,
     enabled: mergedOptions.useWebSocket ?? false,
   });
@@ -183,7 +183,7 @@ export async function createHonoServer<E extends Env = BlankEnv>(options?: HonoS
   });
 
   reactRouterApp.use((c, next) => {
-    return createMiddleware(async (c) => {
+    return defineMiddleware(async (c) => {
       const requestHandler = createRequestHandler(build, mode);
       const loadContext = mergedOptions.getLoadContext?.(c, { build, mode });
       return requestHandler(
@@ -202,13 +202,14 @@ export async function createHonoServer<E extends Env = BlankEnv>(options?: HonoS
 
   const serverOptions = {
     ...mergedOptions.customBunServer,
+    ...(bunWebSocket && { websocket: bunWebSocket }),
     fetch: app.fetch,
     port: mergedOptions.port,
     development: !PRODUCTION,
   } as CustomBunServer;
 
   if (PRODUCTION && !isReactRouterBuildRequest()) {
-    const server = Bun.serve(injectWebSocket(serverOptions));
+    const server = Bun.serve(serverOptions);
     const { onGracefulShutdown } = mergedOptions;
     if (onGracefulShutdown) {
       let gracefulShutdownInProgress = false;

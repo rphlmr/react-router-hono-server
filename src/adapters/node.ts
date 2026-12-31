@@ -6,7 +6,7 @@ import type { WebSocketServer } from "ws";
 import { type ServerType, serve } from "@hono/node-server";
 import { type ServeStaticOptions, serveStatic } from "@hono/node-server/serve-static";
 import { type Env, Hono } from "hono";
-import { createMiddleware } from "hono/factory";
+import { defineMiddleware } from "hono/handler";
 import { logger } from "hono/logger";
 import { createRequestHandler } from "react-router";
 
@@ -224,7 +224,7 @@ export async function createHonoServer<E extends Env = BlankEnv>(options?: HonoS
   });
 
   reactRouterApp.use((c, next) => {
-    return createMiddleware(async (c) => {
+    return defineMiddleware(async (c) => {
       const requestHandler = createRequestHandler(build, mode);
       const loadContext = mergedOptions.getLoadContext?.(c, { build, mode });
       return requestHandler(
@@ -247,8 +247,7 @@ export async function createHonoServer<E extends Env = BlankEnv>(options?: HonoS
   if (PRODUCTION && !isReactRouterBuildRequest()) {
     const server = serve(
       {
-        // oxlint-disable-next-line typescript/no-misused-spread
-        ...app,
+        fetch: app.fetch,
         ...mergedOptions.customNodeServer,
         port: mergedOptions.port,
         overrideGlobalObjects: mergedOptions.overrideGlobalObjects,

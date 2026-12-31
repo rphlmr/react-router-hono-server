@@ -125,7 +125,7 @@ export default defineConfig({
       dts: true,
       deps: {
         resolveDepSubpath: true,
-        // Keep the plugin's Hono 4-only Node dependency out of consumer installs.
+        // The plugin depends on minimatch 9. Let the packed server supply the patched version.
         onlyBundle: ["@hono/vite-dev-server"],
         neverBundle: ["react", "virtual:react-router/server-build"],
       },

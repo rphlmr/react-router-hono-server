@@ -221,7 +221,7 @@ export function reactRouterHonoServer(options: ReactRouterHonoServerPluginOption
       }
 
       // The official Cloudflare Vite plugin owns the Workerd-backed dev
-      // environment and loads the Wrangler main entry. Installing Hono's Node
+      // environment and loads the Worker entrypoint. Installing Hono's Node
       // dev middleware as well would route requests through a non-runnable Vite
       // environment and prevent Vite client modules from reaching the browser.
       if (runtime === "cloudflare") {

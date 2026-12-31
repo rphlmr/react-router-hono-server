@@ -1,34 +1,26 @@
+import type { websocket as bunWebSocket } from "@hono/bun";
 import type { ServerType } from "@hono/node-server";
 import type { Env, Hono } from "hono";
 import type { UpgradeWebSocket } from "hono/ws";
-import type { IncomingMessage, Server, createServer } from "node:http";
-import type { Http2SecureServer, Http2Server } from "node:http2";
-import type { Duplex } from "node:stream";
+import type { IncomingMessage, createServer } from "node:http";
 import type { ServerBuild } from "react-router";
 import type * as WsModule from "ws";
 
-import { createMiddleware } from "hono/factory";
+import { defineMiddleware } from "hono/handler";
 
 import type { Runtime } from "./runtime";
 import type { HonoServerOptionsBase } from "./types/hono-server-options-base";
 
-type NodeServer = Server | Http2Server | Http2SecureServer;
-
-type UpgradeListener = (request: IncomingMessage, socket: Duplex, head: Buffer) => void;
-
-type BunServeOptions = Bun.Serve.Options<unknown, string>;
-
-type AnyServer = NodeServer | BunServeOptions;
-
 interface WebSocket {
   upgradeWebSocket: UpgradeWebSocket;
-  injectWebSocket: <Server extends AnyServer>(server: Server) => Server;
+  injectWebSocket: (server: ServerType) => void;
   nodeWebSocket?: { server: WsModule.WebSocketServer };
+  bunWebSocket?: typeof bunWebSocket;
 }
 
 const defaultWebSocket = {
   upgradeWebSocket: (() => {}) as unknown as UpgradeWebSocket,
-  injectWebSocket: (server) => server,
+  injectWebSocket: () => {},
 } satisfies WebSocket;
 
 type Config = { app: Hono<any>; enabled: boolean };
@@ -78,7 +70,7 @@ export async function createWebSocket({ app, enabled }: Config): Promise<WebSock
 
     return {
       upgradeWebSocket: upgradeWebSocket as UpgradeWebSocket,
-      injectWebSocket: (server) => server,
+      injectWebSocket: defaultWebSocket.injectWebSocket,
     };
   }
 
@@ -98,9 +90,8 @@ export async function createWebSocket({ app, enabled }: Config): Promise<WebSock
           websocket,
           // `createAdaptorServer` only uses this factory's return value to attach
           // its WebSocket listeners to Vite's already-running HTTP server.
-          createServer: (() => server as NodeServer) as typeof createServer,
+          createServer: (() => server) as typeof createServer,
         });
-        return server;
       },
       nodeWebSocket: websocket,
     };
@@ -111,13 +102,8 @@ export async function createWebSocket({ app, enabled }: Config): Promise<WebSock
 
     return {
       upgradeWebSocket,
-      injectWebSocket: (server) => {
-        return {
-          // oxlint-disable-next-line typescript/no-misused-spread
-          ...server,
-          websocket,
-        };
-      },
+      injectWebSocket: defaultWebSocket.injectWebSocket,
+      bunWebSocket: websocket,
     };
   }
 
@@ -154,7 +140,7 @@ export function attachWebSocketToVite(
 export function cleanUpgradeListeners(httpServer: ServerType) {
   const upgradeListeners = httpServer
     .listeners("upgrade")
-    .filter((listener) => listener.name !== "hmrServerWsListener") as UpgradeListener[];
+    .filter((listener) => listener.name !== "hmrServerWsListener");
 
   for (const listener of upgradeListeners) {
     httpServer.removeListener("upgrade", listener);
@@ -170,7 +156,7 @@ export function cleanUpgradeListeners(httpServer: ServerType) {
 export function patchUpgradeListener(httpServer: ServerType) {
   const upgradeListeners = httpServer
     .listeners("upgrade")
-    .filter((listener) => listener.name !== "hmrServerWsListener") as UpgradeListener[];
+    .filter((listener) => listener.name !== "hmrServerWsListener");
 
   for (const listener of upgradeListeners) {
     // remove the original listener
@@ -195,7 +181,7 @@ type SocketInfo = Partial<IncomingMessage["socket"]>;
  * Unlock the usage of https://hono.dev/docs/helpers/conninfo in dev
  */
 export function bindIncomingRequestSocketInfo() {
-  return createMiddleware((c, next) => {
+  return defineMiddleware((c, next) => {
     c.env.server = {
       incoming: {
         socket: {

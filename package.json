@@ -81,8 +81,8 @@
     "changeset": "changeset",
     "changeset:next": "changeset pre enter next",
     "changeset:next:exit": "changeset pre exit",
-    "check": "vp check",
-    "check:fix": "vp check --fix",
+    "check": "vp check && bretelles check",
+    "check:fix": "vp check --fix && bretelles check",
     "clear-all": "rm -rf node_modules pnpm-lock.yaml",
     "prepare": "vp config",
     "prepublishOnly": "pnpm run build",
@@ -91,14 +91,14 @@
     "test:aws": "pnpm test:prepare && vp test run --project runtime tests/integration/aws",
     "test:aws:nightly": "RRHS_LATEST_COMPATIBLE=1 vp run test:aws",
     "test:aws:nightly:docker": "docker build --file tests/nightly/aws/Dockerfile --tag react-router-hono-server-nightly-aws tests/nightly && docker run --rm --network=host --mount \"type=bind,source=$PWD,target=/source,readonly\" react-router-hono-server-nightly-aws",
-    "test:bun": "pnpm test:prepare && vp test run --project runtime tests/integration/bun --no-file-parallelism",
+    "test:bun": "pnpm test:prepare && vp test run --project runtime tests/integration/bun tests/integration/vite-base.test.ts --no-file-parallelism",
     "test:bun:nightly": "RRHS_LATEST_COMPATIBLE=1 vp run test:bun",
     "test:bun:nightly:docker": "docker build --file tests/nightly/bun/Dockerfile --tag react-router-hono-server-nightly-bun tests/nightly && docker run --rm --ipc=host --network=host --mount \"type=bind,source=$PWD,target=/source,readonly\" react-router-hono-server-nightly-bun",
     "test:cloudflare": "pnpm test:prepare && vp test run --project runtime tests/integration/cloudflare",
     "test:cloudflare:nightly": "RRHS_LATEST_COMPATIBLE=1 vp run test:cloudflare",
     "test:cloudflare:nightly:docker": "docker build --file tests/nightly/cloudflare/Dockerfile --tag react-router-hono-server-nightly-cloudflare tests/nightly && docker run --rm --ipc=host --network=host --mount \"type=bind,source=$PWD,target=/source,readonly\" react-router-hono-server-nightly-cloudflare",
     "test:cov": "vp test run --coverage",
-    "test:node": "pnpm test:prepare && vp test run --project runtime tests/integration/node",
+    "test:node": "pnpm test:prepare && vp test run --project runtime tests/integration/node tests/integration/cli.test.ts tests/integration/websocket-dependency.test.ts",
     "test:node:nightly": "RRHS_LATEST_COMPATIBLE=1 vp run test:node",
     "test:node:nightly:docker": "docker build --file tests/nightly/node/Dockerfile --tag react-router-hono-server-nightly-node tests/nightly && docker run --rm --ipc=host --network=host --mount \"type=bind,source=$PWD,target=/source,readonly\" react-router-hono-server-nightly-node",
     "test:package": "pnpm test:prepare && pnpm test:package:prepared && vp test run --project package",
@@ -107,38 +107,41 @@
     "test:suite": "pnpm test:prepare && pnpm test:package:prepared && vp test run",
     "test:unit": "vp test run --project unit",
     "typecheck": "tsc",
-    "validate": "vp check",
+    "validate": "vp run check",
     "version": "changeset version && vp fmt package.json CHANGELOG.md"
   },
   "dependencies": {
     "@drizzle-team/brocli": "0.12.1",
-    "@hono/aws-lambda": "1.0.3",
+    "@hono/aws-lambda": "1.0.5",
     "@hono/bun": "1.0.3",
     "@hono/cloudflare-workers": "1.0.1",
-    "@hono/node-server": "2.1.13",
-    "minimatch": "9.0.9"
+    "@hono/node-server": "2.2.0",
+    "minimatch": "catalog:"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "0.18.5",
-    "@changesets/changelog-github": "2.0.0",
-    "@changesets/cli": "3.1.0",
-    "@cloudflare/workers-types": "5.20261129.1",
-    "@hono/vite-dev-server": "0.26.1",
-    "@playwright/test": "1.65.1",
-    "@types/bun": "1.4.5",
-    "@types/node": "24.19.4",
+    "@arethetypeswrong/cli": "0.18.6",
+    "@changesets/changelog-github": "2.0.1",
+    "@changesets/cli": "3.2.0",
+    "@cloudflare/workers-types": "5.20261229.1",
+    "@hono/vite-dev-server": "0.27.0",
+    "@playwright/test": "1.66.1",
+    "@react-router/dev": "8.5.5",
+    "@types/bun": "1.5.0",
+    "@types/node": "26.6.12",
     "@types/react-dom": "19.3.0",
     "@types/ws": "8.18.2",
     "@vitest/coverage-v8": "catalog:",
-    "hono": "5.0.5",
-    "npm-run-all": "4.1.5",
+    "bretelles": "0.2.0",
+    "hono": "5.0.7",
     "publint": "0.3.25",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "typescript": "7.0.2",
+    "react-router": "8.5.5",
+    "typescript": "7.1.2",
+    "vite": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:",
-    "ws": "8.23.1"
+    "ws": "8.23.4"
   },
   "peerDependencies": {
     "@react-router/dev": "^8.5.3",
@@ -148,7 +151,7 @@
     "react-dom": "^19.3.0",
     "react-router": "^8.5.3",
     "vite": ">=8.3.0",
-    "ws": "^8.21.3"
+    "ws": "^8.23.4"
   },
   "peerDependenciesMeta": {
     "@types/ws": {
@@ -162,5 +165,5 @@
     "bun": ">=1.4.0",
     "node": ">=24.19.0"
   },
-  "packageManager": "pnpm@12.7.0+sha512.9c56477e360068d6e9dca6a92efb4e46b3dc5a52fcebf3d84d78b9736c0ded589a561621a52f68219a7a39facc63cdc079c3226ef9c9d5f02b79f74e69a807b6"
+  "packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0"
 }

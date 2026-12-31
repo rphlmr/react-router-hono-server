@@ -7,23 +7,19 @@ allowBuilds:
 pmOnFail: ignore
 minimumReleaseAge: 1440
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
-  vitest: 5.1.1
-  vite-plus: 1.8.0
-  "@vitest/coverage-v8": 5.1.1
+  minimatch: 11.0.31
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vitest: 5.1.2
+  vite-plus: 1.12.0
+  "@vitest/coverage-v8": 5.1.2
 overrides:
-  # Bundle the dev plugin against our Hono 5 compatible Node server until honojs/vite-plugins#381 ships.
-  "@hono/vite-dev-server>@hono/node-server": "2.1.13"
+  # Match the bundled plugin to the patched minimatch shipped to consumers.
+  "@hono/vite-dev-server>minimatch": "catalog:"
   vite@*: "catalog:"
   vitest@*: "catalog:"
-peerDependencyRules:
-  allowAny:
-    - vitest
-  allowedVersions:
-    vitest: "*"
 minimumReleaseAgeExclude:
-  - hono@5.0.5
-  - "@hono/bun@1.0.3"
+  - "bretelles@0.2.0"
+  - "@cloudflare/workers-types@5.20261229.1"
   - vite-plus
   - "@voidzero-dev/*"
   - oxlint

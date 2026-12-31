@@ -26,6 +26,9 @@ describe("packed public surface", () => {
     );
     expect(manifest.peerDependencies.hono).toMatch(/^\^5\.\d+\.\d+$/);
     expect(manifest.dependencies.hono).toBeUndefined();
+    // Keep the Vite plugin's minimatch 9 dependency out of consumer installations.
+    expect(manifest.dependencies["@hono/vite-dev-server"]).toBeUndefined();
+    expect(manifest.dependencies.minimatch).toMatch(/^\d+\.\d+\.\d+$/);
     for (const adapter of [
       "@hono/aws-lambda",
       "@hono/bun",

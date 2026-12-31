@@ -3,7 +3,7 @@ import type { BlankEnv } from "hono/types";
 import { handle, type LambdaContext, type LambdaEvent, streamHandle } from "@hono/aws-lambda";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { type Env, Hono } from "hono";
-import { createMiddleware } from "hono/factory";
+import { defineMiddleware } from "hono/handler";
 import { logger } from "hono/logger";
 import { createRequestHandler } from "react-router";
 
@@ -23,11 +23,13 @@ export { createGetLoadContext };
 
 type InvokeMode = "default" | "stream";
 
-type AWSLambdaHandler = (
-  event: LambdaEvent,
-  lambdaContext: LambdaContext,
-  callback: (error?: Error | string | null, result?: unknown) => void,
-) => unknown;
+interface AWSLambdaHandler {
+  (
+    event: LambdaEvent,
+    lambdaContext: LambdaContext,
+    callback: (error?: Error | string | null, result?: unknown) => void,
+  ): unknown;
+}
 
 interface HonoAWSServerOptions<E extends Env = BlankEnv> extends Omit<
   HonoServerOptionsBase<E>,
@@ -123,7 +125,7 @@ export async function createHonoServer<E extends Env = BlankEnv>(
   reactRouterApp.use(async (c, next) => {
     const build = await importBuild();
 
-    return createMiddleware(async (c) => {
+    return defineMiddleware(async (c) => {
       const requestHandler = createRequestHandler(build, mode);
       const loadContext = mergedOptions.getLoadContext?.(c, { build, mode });
       return requestHandler(

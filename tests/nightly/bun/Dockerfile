@@ -2,7 +2,7 @@ ARG BUN_VERSION=latest
 
 FROM oven/bun:${BUN_VERSION} AS bun
 
-FROM mcr.microsoft.com/playwright:v1.62.1-noble
+FROM mcr.microsoft.com/playwright:v1.66.1-noble
 
 ARG VITE_PLUS_VERSION=latest
 
@@ -12,7 +12,7 @@ RUN curl -fsSL https://vite.plus | VP_VERSION="${VITE_PLUS_VERSION}" bash
 
 ENV PATH="/root/.vite-plus/bin:${PATH}"
 
-RUN vp env install 24
+RUN vp env install 26
 
 ENV RRHS_NIGHTLY_RUNTIME=bun
 

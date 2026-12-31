@@ -34,17 +34,17 @@ function run(command: string, args: string[]) {
 
 async function resolveLatestCompatibleVersions() {
   const supportedMajors = {
-    "@cloudflare/vite-plugin": 1,
-    "@hono/node-server": 2,
+    "@cloudflare/vite-plugin": 2,
     "@react-router/dev": 8,
     "@react-router/fs-routes": 8,
     "@react-router/node": 8,
+    cf: 1,
     hono: 5,
     react: 19,
     "react-dom": 19,
     "react-router": 8,
     vite: 8,
-    wrangler: 4,
+    ws: 8,
   };
   return Object.fromEntries(
     await Promise.all(
