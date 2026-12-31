@@ -17,7 +17,6 @@ catalogs:
       version: 1.12.0
 
 overrides:
-  '@hono/vite-dev-server>minimatch': ^11.0.8
   vite@*: npm:@voidzero-dev/vite-plus-core@8.4.5000
   vitest@*: 5.1.2
 
@@ -40,9 +39,9 @@ importers:
       '@hono/node-server':
         specifier: 2.2.0
         version: 2.2.0(hono@5.0.7)
-      minimatch:
-        specifier: 11.0.31
-        version: 11.0.31
+      '@hono/vite-dev-server':
+        specifier: 0.27.0
+        version: 0.27.0(hono@5.0.7)
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: 0.18.6
@@ -56,9 +55,6 @@ importers:
       '@cloudflare/workers-types':
         specifier: 5.20261229.1
         version: 5.20261229.1
-      '@hono/vite-dev-server':
-        specifier: 0.27.0
-        version: 0.27.0(hono@5.0.7)
       '@playwright/test':
         specifier: 1.66.1
         version: 1.66.1
@@ -332,9 +328,6 @@ packages:
         optional: true
       wrangler:
         optional: true
-
-  '@isaacs/nonrecursive-glob-match@1.1.14':
-    resolution: {integrity: sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1138,18 +1131,16 @@ packages:
   babel-dead-code-elimination@1.0.12:
     resolution: {integrity: sha512-GERT7L2TiYcYDtYk1IpD+ASAYXjKbLTDPhBtYj7X1NuRMDTMtAx9kyBenub1Ev41lo91OHCKdmP+egTDmfQ7Ig==}
 
-  balanced-match@4.0.4:
-    resolution: {integrity: sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==}
-    engines: {node: 18 || 20 || >=22}
+  balanced-match@1.0.2:
+    resolution: {integrity: sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw==}
 
   baseline-browser-mapping@2.11.15:
     resolution: {integrity: sha512-FwMjJJ7HnyZpWe+oWxegG0fezZyBZUagI5LZEoO3GCbtbKNwRfMH9Ue5d5v01PNePBy1QSfPSDTTeVL0Hb9EzA==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
-  brace-expansion@5.1.6:
-    resolution: {integrity: sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==}
-    engines: {node: 20 || >=22}
+  brace-expansion@2.1.8:
+    resolution: {integrity: sha512-BnlDzDYQoplTsZSvPi86CNzmbcb07X8ufR8fk1zivaiEJlXJkiq1MQyDCVmlWcsWbj6aWXqHnrwwevbrm/Saig==}
 
   bretelles@0.2.0:
     resolution: {integrity: sha512-OxYKXcXma6INGidbYfVwACbmsSbyGyuUqK85+l87h0of3/ZOhp1IQ6jQVLSlKMA1EEhhoq+VcZiUM52J6niGgg==}
@@ -1488,9 +1479,9 @@ packages:
     engines: {node: '>= 16'}
     hasBin: true
 
-  minimatch@11.0.31:
-    resolution: {integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==}
-    engines: {node: 20 || >=22}
+  minimatch@9.0.9:
+    resolution: {integrity: sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg==}
+    engines: {node: '>=16 || 14 >=14.17'}
 
   mri@1.2.0:
     resolution: {integrity: sha512-tzzskb3bG8LvYGFF/mDTpq3jpI6Q9wc3LEmBaghu+DdCssd1FakN7Bc0hVNmEyGq1bq3RgfkCb3cmQLpNPOroA==}
@@ -2192,9 +2183,7 @@ snapshots:
     dependencies:
       '@hono/node-server': 2.2.0(hono@5.0.7)
       hono: 5.0.7
-      minimatch: 11.0.31
-
-  '@isaacs/nonrecursive-glob-match@1.1.14': {}
+      minimatch: 9.0.9
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -2739,13 +2728,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  balanced-match@4.0.4: {}
+  balanced-match@1.0.2: {}
 
   baseline-browser-mapping@2.11.15: {}
 
-  brace-expansion@5.1.6:
+  brace-expansion@2.1.8:
     dependencies:
-      balanced-match: 4.0.4
+      balanced-match: 1.0.2
 
   bretelles@0.2.0:
     dependencies:
@@ -2999,10 +2988,9 @@ snapshots:
 
   marked@9.1.6: {}
 
-  minimatch@11.0.31:
+  minimatch@9.0.9:
     dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.14
-      brace-expansion: 5.1.6
+      brace-expansion: 2.1.8
 
   mri@1.2.0: {}
 

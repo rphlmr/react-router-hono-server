@@ -12,8 +12,6 @@ catalog:
   vite-plus: 1.12.0
   "@vitest/coverage-v8": 5.1.2
 overrides:
-  # Keep the plugin on patched minimatch 11 in development as well as in the bundle.
-  "@hono/vite-dev-server>minimatch": "^11.0.8"
   vite@*: "catalog:"
   vitest@*: "catalog:"
 minimumReleaseAgeExclude:

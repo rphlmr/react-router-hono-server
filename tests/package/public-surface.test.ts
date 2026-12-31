@@ -1,3 +1,4 @@
+import { readImportSpecifiers } from "bretelles";
 import { Hono } from "hono";
 import { execFileSync } from "node:child_process";
 import { readdir, readFile } from "node:fs/promises";
@@ -10,16 +11,13 @@ import { cache } from "../../src/middleware";
 const artifactDirectory = path.resolve(import.meta.dirname, "../../out/test-artifacts");
 
 describe("packed public surface", () => {
-  test("shares Hono 5 with the app and installs the runtime adapters", async () => {
+  test("shares Hono 5 and installs the adapters and Vite plugin as dependencies", async () => {
     const artifacts = (await readdir(artifactDirectory)).filter((file) => file.endsWith(".tgz"));
     expect(artifacts).toHaveLength(1);
-    const manifest = JSON.parse(
-      execFileSync(
-        "tar",
-        ["-xOzf", path.join(artifactDirectory, artifacts[0]), "package/package.json"],
-        { encoding: "utf8" },
-      ),
-    );
+    const artifact = path.join(artifactDirectory, artifacts[0]);
+    const readPackedFile = (file: string) =>
+      execFileSync("tar", ["-xOzf", artifact, `package/${file}`], { encoding: "utf8" });
+    const manifest = JSON.parse(readPackedFile("package.json"));
 
     const sourceManifest = JSON.parse(
       await readFile(path.resolve(import.meta.dirname, "../../package.json"), "utf8"),
@@ -28,17 +26,19 @@ describe("packed public surface", () => {
     expect(manifest.dependencies.hono).toBeUndefined();
     // pkg.pr.new uses the source manifest, whereas pnpm pack expands catalog references.
     expect(manifest.dependencies).toEqual(sourceManifest.dependencies);
-    // Keep the Vite plugin's minimatch 9 dependency out of consumer installations.
-    expect(manifest.dependencies["@hono/vite-dev-server"]).toBeUndefined();
-    expect(manifest.dependencies.minimatch).toMatch(/^\d+\.\d+\.\d+$/);
-    for (const adapter of [
+    const file = "dist/dev.js";
+    const imports = readImportSpecifiers([{ file, text: readPackedFile(file) }]);
+    expect(imports.map(({ specifier }) => specifier)).toContain("@hono/vite-dev-server");
+
+    for (const dependency of [
       "@hono/aws-lambda",
       "@hono/bun",
       "@hono/cloudflare-workers",
       "@hono/node-server",
+      "@hono/vite-dev-server",
     ]) {
-      expect(manifest.dependencies[adapter]).toMatch(/^\d+\.\d+\.\d+$/);
-      expect(manifest.peerDependencies[adapter]).toBeUndefined();
+      expect(manifest.dependencies[dependency]).toMatch(/^\d+\.\d+\.\d+$/);
+      expect(manifest.peerDependencies[dependency]).toBeUndefined();
     }
   });
 

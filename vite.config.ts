@@ -125,8 +125,6 @@ export default defineConfig({
       dts: true,
       deps: {
         resolveDepSubpath: true,
-        // The plugin depends on minimatch 9. Let the packed server supply the patched version.
-        onlyBundle: ["@hono/vite-dev-server"],
         neverBundle: ["react", "virtual:react-router/server-build"],
       },
     },
